@@ -4,6 +4,12 @@
 
 本项目以 **GPL-3.0-only** 协议开源，当前公开版本为 **V1.0**。
 
+## 下载安装
+
+普通用户无需自行编译：前往 [Releases](https://github.com/cocotime18/hc-church-projection-console/releases/latest) 下载 Windows 安装程序 `HC-Church-Projection-Console-V1.0-Setup.exe`，双击运行并按向导安装。系统要求 Windows 10/11 x64，如缺少 WebView2 Runtime 请按提示安装。
+
+详细的使用、备份与手机遥控步骤见 [用户使用说明](docs/11-用户README.md)。
+
 ## 功能概览
 
 - **节目单与场次管理**：多场次卡片、节目排序、加页/删页、逐页编辑、自动保存与备份恢复。

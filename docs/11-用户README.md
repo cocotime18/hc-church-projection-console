@@ -1,10 +1,11 @@
 # HC教会投影控制台 V1.0 使用说明
 
-## 安装与启动
+## 下载与安装
 
-1. 运行安装程序，按提示选择安装目录（默认安装到当前用户的本地程序目录）。
-2. 若系统缺少 WebView2 Runtime，按安装/启动提示安装 Microsoft Edge WebView2 Runtime。
-3. 通过桌面快捷方式或安装目录的 `HC投影控制台.exe` 启动；首次启动会自动创建 `data` 目录。
+1. 前往 [GitHub Releases](https://github.com/cocotime18/hc-church-projection-console/releases/latest) 下载 `HC-Church-Projection-Console-V1.0-Setup.exe`。
+2. 双击运行安装程序，按提示选择安装目录（默认安装到当前用户的本地程序目录）。
+3. 若系统缺少 WebView2 Runtime，按安装/启动提示安装 Microsoft Edge WebView2 Runtime。
+4. 通过桌面快捷方式或安装目录的启动程序启动；首次启动会自动创建 `data` 目录。
 
 ## 基本使用
 
