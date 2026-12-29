@@ -16,6 +16,8 @@
 - **临场操作指南长图（JPG）**：[docs/guides/onsite-guide.jpg](docs/guides/onsite-guide.jpg) — 1080 宽竖版长图，按现场场景速查（PPT、加歌、加经文、视频音乐、换背景、改字、通知、手机互联、应急与快捷键），适合打印或存手机。
 - **AI 视频背景 Skill**：[skills/video-background-generator/SKILL.md](skills/video-background-generator/SKILL.md) — 让 AI 按主题生成适合叠歌词的 16:9 慢速循环背景视频，并自动安装到软件本机资源目录、触发素材库扫描，可选应用到指定节目/页面；内含 9 类场景提示词模板与自带 core IPC 的 PowerShell 安装脚本。
 
+也可以在 [Releases](https://github.com/cocotime18/hc-church-projection-console/releases/latest) 页面直接下载以上指南文件与 Skill 压缩包。
+
 ## 功能概览
 
 - **节目单与场次管理**：多场次卡片、节目排序、加页/删页、逐页编辑、自动保存与备份恢复。
