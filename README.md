@@ -4,6 +4,14 @@
 
 本项目以 **GPL-3.0-only** 协议开源，当前公开版本为 **V1.0**。
 
+## 背景素材下载（百度网盘分享）
+
+- **百度网盘**：https://pan.baidu.com/s/1O0GUcYXCU9JOS2psLLXNgw?pwd=8si7
+- **提取码**：`8si7`
+- **分享内容**：`video` 背景视频素材
+
+下载后：在软件「设置 → 本地资源存放路径」指向素材文件夹，回到「背景 / 素材 → 重新扫描」，再点视频卡片应用；也可以直接用 `skills/video-background-generator/scripts/install-bg.ps1` 安装并应用到指定页。
+
 ## 下载安装
 
 普通用户无需自行编译：前往 [Releases](https://github.com/cocotime18/hc-church-projection-console/releases/latest) 下载 Windows 安装程序 `HC-Church-Projection-Console-V1.0-Setup.exe`，双击运行并按向导安装。系统要求 Windows 10/11 x64，如缺少 WebView2 Runtime 请按提示安装。

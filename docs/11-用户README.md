@@ -1,5 +1,13 @@
 # HC教会投影控制台 V1.0 使用说明
 
+## 背景素材下载（百度网盘分享）
+
+- 百度网盘：https://pan.baidu.com/s/1O0GUcYXCU9JOS2psLLXNgw?pwd=8si7
+- 提取码：`8si7`
+- 分享内容：`video` 背景视频素材
+
+下载后在「设置 → 本地资源存放路径」指向素材目录，再到「背景 / 素材 → 重新扫描」即可在素材库看到；点视频卡片应用到当前页或整个节目。
+
 ## 下载与安装
 
 1. 前往 [GitHub Releases](https://github.com/cocotime18/hc-church-projection-console/releases/latest) 下载 `HC-Church-Projection-Console-V1.0-Setup.exe`。
