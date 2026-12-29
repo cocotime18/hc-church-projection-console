@@ -1,0 +1,24 @@
+[package]
+name = "hc-display-svc"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "hc-display.exe：投影窗口进程（Direct2D 渲染 + 进程内视频解码）"
+
+[[bin]]
+name = "hc-display-svc"
+path = "src/main.rs"
+
+[dependencies]
+hc-display.workspace = true
+hc-ipc.workspace = true
+hc-base.workspace = true
+anyhow.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+serde_json.workspace = true

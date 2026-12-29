@@ -1,0 +1,1104 @@
+/* v1.1 少量补充样式（施工图 §6.3：≤100 行；6.3 原版 console.css 不改一字） */
+
+/* W3：舞台预览（hcimg 真渲染 + 视频页叠加层）与提词器小窗复用同一预览源 */
+/* 2026-12-25 页面卡多选（6.3 `.pgcard.msel` 蓝色描边） */
+.pgcard.msel{border-color:#2f7cf6!important;box-shadow:0 0 0 3px #2f7cf6,0 0 0 6px rgba(47,124,246,.25)!important}
+.pgcard.msel .pgstage{border-color:#2f7cf6}
+/* 2026-12-25 防抖：双槽 A/B 叠放；active 槽 .on 抬到最上层，新帧在下面一层悄悄就绪后才翻上来 */
+.stage .stage-slot{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.stage .stage-slot.on{z-index:2}
+.stage .stage-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.stage .bg-video{z-index:1}
+.stage .stage-overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:2}
+/* 2026-12-25（fix6 返工）叠层双缓冲：a/b 两层叠层图，只有当前层 .ov-on 可见；隐藏层也参与加载/解码，翻层瞬间就绪不闪空 */
+.stage .stage-overlay.ov-layer{opacity:0}
+.stage .stage-overlay.ov-layer.ov-on{opacity:1}
+/* 2026-12-25（fix6 返工）编辑台画布底图双缓冲：两层 .bg-layer 叠放（z-index:0 保持在 .layer 字块下面），新底图加载完才 .on */
+.stage .stage-img.bg-layer{z-index:0;opacity:0;pointer-events:none;display:block}
+.stage .stage-img.bg-layer.on{opacity:1}
+/* 提词器小窗：.prompter-mini 用 padding-top 撑 16:9，里面直接放 .stage（不再是 iframe） */
+.prompter-mini .stage{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0}
+.prompter-mini .stage .stage-img{z-index:0}
+
+/* W3：右下角状态角标（同 6.3 #hcHealth 位置/字号；pointer-events:none 不参与命中） */
+.hc-health{position:fixed;right:6px;bottom:3px;z-index:2147483000;pointer-events:none;
+  font:10px/1.2 Consolas,Menlo,monospace;padding:1px 5px;border-radius:4px;opacity:.55;letter-spacing:.2px;
+  background:rgba(31,138,83,.10);color:#1f8a53}
+.hc-health.off{background:rgba(192,57,43,.14);color:#c0392b}
+
+/* W4：通用对话框的多行改字输入框 / 确认提示（复用 6.3 .hdialog .hdbox） */
+.hdbox .hdtext{width:100%;box-sizing:border-box;min-height:150px;border:1px solid var(--line);border-radius:6px;
+  padding:6px 8px;font:inherit;font-size:13px;line-height:1.5;background:var(--card);color:var(--ink2);resize:vertical}
+.hdbox .hdhint{font-size:13px;color:var(--muted);margin:8px 0 2px;line-height:1.5;word-break:break-all}
+
+/* W4：圣经窗「全选/全不选」小按钮（挂在节 col 标题行，复用 6.3 .bdcolh 布局） */
+.bdselbtn{font-size:11.5px;padding:1px 7px;height:20px;line-height:1;white-space:nowrap;flex:0 0 auto;border:1px solid var(--line);border-radius:5px;background:var(--hover);color:var(--ink2);cursor:pointer;margin-left:0}
+.bdselbtn:hover{background:var(--acc-bg);border-color:var(--acc);color:var(--acc)}
+/* 圣经窗节 header 防挤压变形：小字/按钮不换行，提示字单行省略 */
+#bibleModal .bdcolh{min-width:0;overflow:hidden;white-space:nowrap;gap:5px;padding:0 8px}
+#bibleModal .bdcolh small{flex:0 0 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+#bibleModal .bdcolh .bdspacer{flex:0 1 4px;min-width:0}
+#bibleModal .bdmode{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:right}
+#bibleModal .bdchaprow{height:150px}
+#bibleModal .bdcol{min-width:0}
+
+/* W4：诗歌本抽屉默认加宽到 960（6.3 的宽抽屉手感；.dlyric 靠 container query 在右侧 ≥460 就显示） */
+#drawer.songdrawer{width:min(960px,84vw)}
+/* P0-3：诗歌本「我的歌库」管理底栏 + 歌库树可点击 */
+#drawer .dlib{cursor:pointer}
+#songFoot.dfoot{display:flex;gap:6px;flex-wrap:wrap;padding:7px 10px;border-top:1px solid var(--line);background:var(--card);flex:0 0 auto}
+#songFoot.dfoot button{padding:4px 10px;font-size:12.5px;line-height:1.5;border:1px solid var(--line);border-radius:6px;background:var(--hover);color:var(--ink2);cursor:pointer;white-space:nowrap}
+#songFoot.dfoot button:hover:not(:disabled){background:var(--acc-bg);border-color:var(--acc);color:var(--acc)}
+#songFoot.dfoot button:disabled{opacity:.45;cursor:not-allowed}
+/* P0-4：圣经窗速查整段加入条 */
+#bibleModal .bdrange{display:flex;align-items:center;gap:8px;padding:5px 10px;margin:0 0 4px;border:1px solid var(--acc);border-radius:7px;background:var(--acc-bg);color:var(--ink2);font-size:12.5px}
+#bibleModal .bdrange span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bibleModal .bdrange button{flex:0 0 auto;padding:3px 10px;font-size:12.5px}
+/* P0-2：Omni 命中高亮/定位/引用加入 */
+.omni-hl{background:rgba(250,204,21,.32);color:inherit;border-radius:2px;padding:0 1px;font-weight:700}
+.omni-go{flex:0 0 auto;font-size:11.5px;color:var(--acc);border:1px solid var(--acc);border-radius:5px;padding:1px 6px;margin-left:6px}
+.omni-item.omni-ref{border:1px solid var(--acc);background:var(--acc-bg)}
+.omni-item.omni-ref b{color:var(--acc)}
+/* P0-5：首页场次封面 + 编辑场次换/去封面 */
+.hcard .hcover{position:relative;overflow:hidden}
+.hcard .hcover .hcover-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hdcover{display:flex;align-items:center;gap:10px;margin:8px 0 4px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card2)}
+.hdcover-prev{flex:0 0 128px;height:72px;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--hover);color:var(--ink2);font-size:22px;font-weight:700}
+.hdcover-prev img{width:100%;height:100%;object-fit:cover;display:block}
+.hdcover-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hdcover-acts small{flex:1 0 100%;font-size:11.5px;color:var(--muted)}
+
+/* 去系统标题栏（tauri decorations:false）→ 恢复 6.3 的页内 .wctl（console.css 里 body.docked 的 fixed right:8 top:18，顶栏 padding-right:168 已给它留位） */
+/* W7c：「转移」菜单（顶栏/首页「转移 ▾」共用：导入+导出合并；风格对齐 6.3 .usemenu） */
+.transfer-menu{position:fixed;z-index:95;min-width:308px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 34px rgba(0,0,0,.42);display:flex;flex-direction:column;gap:2px}
+.transfer-menu>button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 10px;border:0;border-radius:7px;background:transparent;color:var(--ink2);cursor:pointer;font:inherit}
+.transfer-menu>button:hover{background:var(--hover)}
+.transfer-menu>button b{font-size:13.5px;font-weight:600;color:var(--ink2)}
+.transfer-menu>button span{font-size:11.5px;color:var(--muted)}
+.transfer-menu .xsep{height:1px;background:var(--line);margin:4px 6px}
+/* 导入两选一（接到当前节目单末尾 / 存成新卡片）：嵌套在 #xferImportPick 里，按 6.3 两行式菜单项排版，干掉默认灰按钮 */
+.transfer-menu #xferImportPick{display:flex;flex-direction:column;min-width:308px;padding:4px 0;gap:2px}
+.transfer-menu #xferImportPick>button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;height:auto;min-height:0;text-align:left;padding:8px 10px;border:0;border-radius:7px;background:transparent;box-shadow:none;color:var(--ink2);cursor:pointer;font:inherit;line-height:1.35}
+.transfer-menu #xferImportPick>button:hover:not(:disabled){background:var(--hover)}
+.transfer-menu #xferImportPick>button:disabled{opacity:.45;cursor:not-allowed}
+.transfer-menu #xferImportPick>button b{font-size:13.5px;font-weight:600;color:var(--ink2)}
+.transfer-menu #xferImportPick>button span{font-size:11.5px;color:var(--muted);white-space:normal}
+.transfer-menu #xferImportPick>#xferImportBack{padding:5px 10px;color:var(--muted)}
+.transfer-menu #xferImportPick>#xferImportBack span{font-size:12px}
+
+/* W9b-2（A3）：歌谱图片 OCR 校对窗（.hdialog.on > .hdbox 加宽：左图右文） */
+.ocrsong .hdbox{width:min(900px,92vw);max-height:92vh;overflow:auto}
+.ocrsong-body{display:flex;gap:12px;margin:10px 0 12px;align-items:flex-start}
+.ocrsong-img{flex:0 0 44%;max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--card2)}
+.ocrsong-img img{display:block;width:100%;height:auto}
+.ocrsong-form{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+.ocrsong-form label{font-size:12px;color:var(--muted)}
+.ocrsong-form input{margin:0}
+.ocrsong-form textarea{min-height:260px}
+.ocrsel-wrap{position:relative;cursor:crosshair;user-select:none}
+.ocrsel-wrap img{pointer-events:none}
+.ocrsel-box{position:absolute;border:1.5px dashed var(--acc);background:rgba(96,165,250,.18);pointer-events:none;box-sizing:border-box}
+.ocrsel-tip{font-size:11.5px;color:var(--muted);padding:4px 8px;border-top:1px solid var(--line)}
+/* W9d：按《歌名》清单批量加歌缺歌页（6.3 #songListMissing 简化） */
+#songListMissing .slm-box{width:min(1100px,94vw);max-height:92vh;display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 18px 60px rgba(0,0,0,.45)}
+#songListMissing .slm-top{position:relative;padding-right:40px}
+#songListMissing .slm-sum{font-size:19px;font-weight:700;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+#songListMissing .slm-sum .ok,#songListMissing .ok{color:#1f7a4d}
+#songListMissing .slm-sum .bad,#songListMissing .bad{color:#c0392b}
+#songListMissing .slm-names{margin-top:6px;font-size:14px;line-height:1.8;color:var(--ink2);display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+#songListMissing .slm-names em{font-style:normal;font-weight:600}
+#songListMissing .slm-names small{color:var(--muted);font-size:12.5px}
+#songListMissing .slm-x{position:absolute;right:0;top:0;width:30px;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink2);cursor:pointer;font-size:17px;line-height:1}
+#songListMissing .slm-cols{display:flex;gap:12px;overflow:auto;align-items:flex-start;max-height:58vh}
+#songListMissing .slm-col{flex:1 1 0;min-width:240px;border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:4px;background:var(--card2)}
+#songListMissing .slm-ch{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:2px 4px 6px;border-bottom:1px solid var(--line);margin-bottom:4px}
+#songListMissing .slm-empty{color:var(--muted);font-size:12.5px;padding:8px 4px}
+#songListMissing .slm-hit{display:flex;gap:8px;align-items:center;justify-content:space-between;text-align:left;padding:6px 8px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;font-size:13.5px}
+#songListMissing .slm-hit:hover{background:var(--card);border-color:var(--line)}
+#songListMissing .slm-hit .srclib{font-size:11px;color:var(--muted)}
+#songListMissing .slm-foot{display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--muted)}
+
+/* C12：节目单撑满左栏余高（列表下方空白也属于 #progList）→ 点空白触发 @click.self='clearSel' 清空多选；布局与 6.3 观感一致 */
+#side{display:flex;flex-direction:column;overflow-y:hidden}
+#side>#progList{flex:1 1 auto;min-height:0;overflow-y:auto}
+
+/* 播放顺序栏：歌词列表底部、搜索栏上方固定一排；仅歌曲节目显示。
+   无编排时只留「编排」按钮；有编排时显示区间按钮，上一页/下一页固定在栏尾。
+   连续顺序页码合并成「1-5页」区间按钮，非连续/重复页独立显示；× 移出整段。 */
+.seq-bar{display:flex;align-items:center;gap:6px;flex:0 0 auto;padding:6px 14px;background:var(--card);
+  border-top:1px solid var(--line-soft);overflow-x:visible;white-space:normal;flex-wrap:wrap}
+.seq-bar .seq-edit{flex:0 0 auto;border:1px solid var(--acc);border-radius:6px;background:var(--acc-bg);
+  color:var(--acc-ink);font:inherit;font-weight:600;font-size:12px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.seq-bar .seq-edit:hover{border-color:var(--acc);background:var(--hover)}
+.seq-bar .seq-edit.has{background:var(--acc);border-color:var(--acc);color:#fff}
+.seq-bar-lab{font-size:11.5px;color:var(--muted);flex:0 0 auto;margin-right:2px}
+.seq-bar .seq-range{display:inline-flex;align-items:center;flex:0 0 auto;border:1px solid var(--line);
+  border-radius:6px;background:var(--card2);color:var(--ink2);font-size:12px;line-height:1.2;overflow:hidden}
+.seq-bar .seq-range:hover{border-color:var(--acc)}
+.seq-bar .seq-range-main{border:0;background:transparent;color:var(--acc);font:inherit;font-weight:600;
+  padding:4px 6px 4px 9px;cursor:pointer}
+.seq-bar .seq-range-main:hover{color:var(--acc-ink)}
+.seq-bar .seq-range .rm{border:0;background:transparent;color:var(--muted);font-size:14px;line-height:1;
+  padding:2px 7px 2px 2px;cursor:pointer}
+.seq-bar .seq-range .rm:hover{color:#c0392b}
+.seq-bar .seq-nav{margin-left:auto;flex:0 0 auto;gap:5px}
+.seq-bar .seq-nav button{border:1px solid var(--line);border-radius:6px;background:var(--card2);
+  color:var(--ink2);font:inherit;font-size:12px;padding:4px 10px;cursor:pointer;transition:background .15s,border-color .15s}
+.seq-bar .seq-nav button:hover{background:var(--hover);border-color:var(--acc)}
+.seq-bar .seq-nav button:active{background:var(--acc-bg)}
+.playctl{position:relative}
+.play-menu{position:fixed;z-index:1000;min-width:100px;padding:4px;border:1px solid var(--line);
+  border-radius:6px;background:var(--card);box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.play-menu button{display:block;width:100%;border:0;border-radius:4px;background:transparent;
+  color:var(--ink2);font:inherit;font-size:12px;text-align:left;padding:5px 10px;cursor:pointer}
+.play-menu button:hover,.play-menu button.on{background:var(--hover);color:var(--acc)}
+/* 自定义秒数（不在 1/2/5/10/15/30 预设里）时标出当前值，别让菜单看起来「一项都没选中」 */
+.play-menu .play-cur{padding:4px 10px;font-size:12px;border-radius:4px;background:var(--hover);color:var(--acc)}
+.play-menu button.custom{border-top:1px solid var(--line-soft);border-radius:0;margin-top:3px;padding-top:7px}
+
+/* 歌词列表与节目单：字号、颜色、选中行严格对齐 6.3 console.css：
+   节目单 12.5px / 选中 acc-bg + acc 左侧条 + acc-ink + 600；歌词正文 13.5px / 选中 acc-bg + ink；
+   紧凑模式歌词 12px。不再用 14px 灰底覆盖。 */
+aside .item{font-size:12.5px;line-height:1.4;color:var(--ink2)}
+aside .item.on{background:var(--acc-bg);border-left-color:var(--acc);color:var(--acc-ink);font-weight:600}
+aside .item.on .n{color:var(--acc)}
+.sec{background:var(--card)}
+.sec .tx{font-size:13.5px;color:var(--ink2)}
+.sec.on{background:var(--acc-bg);border-left-color:var(--acc)}
+.sec.on .tx{color:var(--ink)}
+.sec .idx{color:#a9b2c2}
+.mid[data-view="compact"] .sec .tx{font-size:12px;line-height:1.42}
+.mid .list.compact .tx{font-size:12px;line-height:1.5}
+
+/* 拼接歌曲分界：歌词列表里两首歌的交界处一条细红线 */
+.sec.joined{border-top:1px solid #e53935!important;margin-top:0;padding-top:5px}
+
+/* 内置歌库选中歌曲行：回到 6.3 console.css 的强调色选中（--acc-bg 底 + 左侧 3px 强调条 + --acc-ink 深字），
+   和左边节目单/歌词列表的选中行同一套观感。以前改成 --hover 灰底 + 去掉强调条，跟鼠标悬停一模一样，
+   选中哪首歌几乎看不出来。--acc-bg / --acc-ink 本身是浅底深字（各皮肤都保证对比度），不会出现黄底黄字。 */
+.ritem.on{background:var(--acc-bg)!important;box-shadow:inset 3px 0 0 var(--acc)!important}
+.ritem.on:hover{background:var(--acc-bg)!important}
+.ritem.on b,.ritem.on em,.ritem.on .tp,.ritem.on .srclib{color:var(--acc-ink)!important}
+.ritem.on .srclib{font-size:11px}
+.ritem.on b{font-weight:700}
+
+/* 节目单名称跑马灯：只有名称超出可用宽度时才滚动（短名称保持静止） */
+aside .item .nm .nmt.mq{display:block;min-width:0;overflow:hidden}
+aside .item .nm .nmt.mq .mq-in{display:inline-block;white-space:nowrap}
+aside .item .nm .nmt.mq-on{text-overflow:clip}
+aside .item .nm .nmt.mq-on .mq-in{animation:mq-roll var(--mq-dur,6s) ease-in-out .8s infinite alternate}
+aside .h #planSub.mq{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;color:var(--ink)}
+aside .h #planSub.mq .mq-in{display:inline-block;white-space:nowrap}
+aside .h #planSub.mq-on{text-overflow:clip}
+aside .h #planSub.mq-on .mq-in{animation:mq-roll var(--mq-dur,6s) ease-in-out .8s infinite alternate}
+@keyframes mq-roll{from{transform:translateX(0)}to{transform:translateX(var(--mq-dist,0px))}}
+@media (prefers-reduced-motion:reduce){aside .item .nm .nmt.mq-on .mq-in,aside .h #planSub.mq-on .mq-in{animation:none}}
+
+/* ===== 小屏适配（14 寸笔记本 / 1366×768 / 1280×720 等低分辨率；大屏 >1500px 不受影响） =====
+   问题：6.3 原版 console.css 按大屏放大过（顶栏按钮 60px 宽、字号 24px、右栏固定 600px），
+   窗口宽度 ≤1500 时顶栏右侧按钮被裁掉、停靠右栏被压窄后内部控件竖排/溢出。
+   这里只在窄窗口下覆盖，不改 console.css 一字。 */
+@media (max-width:1500px){
+  /* 顶栏：整体收紧一档，保证所有工具按钮 + 设置/皮肤/帮助 + 窗口按钮都在窗口内 */
+  .app header{gap:3px;padding:0 6px 0 8px}
+  body.docked .app header{padding-right:6px}
+  body.docked .app header .wctl{position:static;margin-left:4px}
+  .app header #backHome{font-size:15px;padding:6px 10px;border-radius:7px}
+  .app header .logo{width:19px;height:19px;margin-right:3px}
+  .app header .brand{display:none}
+  .app header #saveBtn,.app header #exportBtn,.app header #importBtn{font-size:12px;padding:4px 8px}
+  .app header #transferBtn{font-size:12px;padding:4px 7px}
+  .app header button.tool{width:50px;height:52px;padding:3px 0}
+  .app header button.tool i{font-size:19px}
+  .app header button.tool i svg{width:20px;height:20px}
+  .app header button.tool i svg.solid{width:21px;height:21px}
+  .app header button.tool#tNotice i svg{width:21px;height:21px}
+  .app header button.tool span{font-size:11.5px}
+  .app header button.tool:not(#tNotice){margin-right:-6px}
+  .app header #projBtn{font-size:14px!important;padding:5px 9px!important}
+  .app header #setBtn,.app header #themeBtn,.app header #kbdHelp{font-size:15px!important;padding:4px 7px!important;border-radius:7px!important}
+  .app header .wctl{gap:2px;margin-left:4px}
+  .app header .wctl button{width:30px;height:30px;font-size:15px}
+
+  /* 右栏（停靠时宽度随窗口收窄）：工具栏、音乐坞、PPT/提词器坞统一缩小字号并允许换行，不竖排不裁切 */
+  .float .fbar,.float.docked .fbar{min-height:42px;gap:4px;padding:0 5px;row-gap:2px}
+  .fbar button{font-size:14px!important;padding:5px 8px!important}
+  .fbar .pin{width:20px;min-width:20px;height:16px;font-size:11px!important}
+  .fbar .grip{font-size:12px}
+  .md-head{font-size:15px;gap:6px;padding:6px 10px 4px;flex-wrap:wrap;row-gap:4px}
+  .md-head b{white-space:nowrap}
+  .md-head span{font-size:12.5px}
+  .md-head .md-add{font-size:11px;padding:2px 6px;white-space:nowrap}
+  .music-dock .md-smart{font-size:11.5px;padding:2px 6px}
+  .music-dock .md-micstate{font-size:11px;max-width:76px}
+  .md-empty{font-size:13px}
+  .music-dock .bgm-bar{font-size:12.5px;padding:5px 9px;gap:6px}
+  .music-dock .bgm-bar button{font-size:12.5px;padding:4px 8px}
+  .music-dock .bgm-ctrl #bgmVol{flex:0 0 50px;min-width:50px}
+  .prompter-dock .ph{flex-wrap:wrap;row-gap:4px}
+  .prompter-dock .ph b{white-space:nowrap}
+  .prompter-dock .ph button{white-space:nowrap;flex:0 0 auto}
+  .prompter-dock .ph .pth{margin-left:auto}
+  .pd-head{font-size:15px;gap:6px;padding:6px 10px 4px;flex-wrap:wrap;row-gap:4px}
+  .pd-head span{font-size:12.5px}
+  .pd-head #pdClose{font-size:13px;padding:2px 8px}
+  .pd-row{font-size:14px;gap:6px;padding:2px 10px 6px}
+  .pd-row label,.pd-row select,.pd-row button,.pd-page{font-size:13px}
+  .pd-row button{padding:3px 9px;border-radius:6px}
+  .pd-row select{max-width:190px}
+  .float .media-bar button{font-size:12px;padding:3px 8px}
+
+  /* 中栏标题条：紧凑一档，避免窄中栏时按钮被挤出 */
+  .mid .title{gap:6px;padding:10px 12px 8px}
+  .mid .title b{max-width:130px}
+
+  /* 首页顶栏：同样收紧，右侧设置/皮肤/窗口按钮不被裁掉 */
+  .home header{height:72px;flex:0 0 72px;gap:6px;padding:0 10px 0 14px}
+  .home header .logo{width:32px;height:32px;border-radius:8px;margin-right:6px}
+  .home header .brand{font-size:22px;margin-right:8px}
+  .home header .hq{height:36px;border-radius:7px;padding:0 9px;gap:5px}
+  .home header .hq input{font-size:15px;width:min(260px,22vw)}
+  .home header .hq i{font-size:15px}
+  .home header button{height:36px;padding:0 10px;font-size:14.5px;border-radius:7px}
+  .home header #hNew{font-size:14.5px;padding:0 9px}
+  .home header #hSet,.home header #hTheme{font-size:16px!important;padding:0 9px!important;height:36px!important}
+  .home header .wctl{gap:2px;margin-left:4px}
+  .home header .wctl button{width:36px;height:36px;font-size:16px;border-radius:7px}
+}
+/* 矮屏（768 高 / 720 高）：右栏内容可滚动兜底 + 收紧预览/提词器留白，保证底部功能可达 */
+@media (max-height:820px){
+  .float.docked{overflow-y:auto}
+  .float.docked .fbody{padding:6px}
+  .float.docked .fbar{min-height:38px}
+  .prompter-dock{margin:2px 8px 8px}
+  .prompter-dock .ph{padding:4px 8px}
+  .mid .title{padding:8px 12px 6px}
+  .pgrid,.pagegrid{padding:9px}
+}
+/* 更窄（≤1300，1280 宽笔记本）：音乐播放条再收紧一档，避免进度条把「停止/音量」挤出右栏 */
+@media (max-width:1300px){
+  .md-head{gap:4px;padding:6px 8px 4px}
+  .md-head b{font-size:14px}
+  .music-dock .md-smart{font-size:11px;padding:2px 5px}
+  .md-empty{font-size:12.5px;padding:5px 2px 8px}
+  .music-dock .bgm-bar{gap:4px;padding:5px 7px;font-size:12px}
+  .music-dock .bgm-bar .bgm-ctrl{gap:4px}
+  .music-dock .bgm-bar button{font-size:12px;padding:3px 6px}
+  .music-dock .bgm-bar .bgm-ico{font-size:16px}
+  .music-dock .bgm-ctrl #bgmSeek{min-width:56px}
+  .music-dock .bgm-ctrl #bgmVol{flex:0 0 38px;min-width:38px}
+  .music-dock .bgm-bar .mbt{font-size:11.5px}
+}
+
+
+/* 更窄（≤1200，小窗口/分屏）：标题条允许换行，不丢按钮 */
+@media (max-width:1200px){
+  .mid .title{flex-wrap:wrap;row-gap:6px}
+  .pgrid,.pagegrid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}
+}
+
+/* 音乐坞 / 避让面板（2026-12-25）：🔊 从死 span 改成真按钮（外观仍像纯图标）+ 避让预设选中态 */
+.music-dock .bgm-bar button.bgm-mute{font-size:15px;padding:0 5px;border-color:transparent;background:transparent;line-height:1;color:inherit}
+.music-dock .bgm-bar button.bgm-mute:hover{background:transparent;border-color:transparent;opacity:.75}
+.duckpanel .dk-presets button.on{border-color:var(--acc);background:var(--acc-bg);color:var(--acc);font-weight:600}
+
+/* 整页材质与层次（2026-12-25 按 Tools3000 截图调校）：5 种材质全页明显不同，不只是面板里换色。 */
+html[data-theme] body{background:var(--bg)!important;color:var(--ink)}
+html[data-theme] .app{background:var(--main-bg, var(--bg))!important;box-shadow:0 0 0 1px var(--line) inset}
+html[data-theme] header{background:var(--top-bg, var(--card))!important;border-bottom-color:var(--line-soft)!important}
+html[data-theme] .home{background:var(--main-bg, var(--bg))!important}
+html[data-theme] .home header{background:var(--top-bg, var(--card))!important;border-bottom-color:var(--line-soft)!important}
+html[data-theme] aside{background:var(--side-bg, var(--bg))!important;border-right-color:var(--line-soft)!important}
+html[data-theme] aside .h{background:var(--side-bg, var(--bg))!important;border-bottom-color:var(--line-soft)!important}
+html[data-theme] .mid{background:var(--main-bg, var(--bg))!important;border-right-color:var(--line-soft)!important}
+html[data-theme] .mid .title{background:transparent!important;border-bottom-color:var(--line-soft)!important}
+/* 歌词/段落列表与主题统一：原来 v11.css 把 .sec 写死 var(--card) 白底，只有列表行是白的、下方空白是主题底色，
+   看起来“主题变了部分没变”。t3 下改透明走主区底色 + 选中行强调色。 */
+html[data-theme] .mid .list{background:transparent!important}
+html[data-theme] .mid .list .sec{background:transparent!important}
+html[data-theme] .mid .list .sec:hover{background:var(--hover)!important}
+html[data-theme] .mid .list .sec.on{background:var(--acc-bg)!important;border-left-color:var(--acc)!important}
+html[data-theme] .mid .list .sec .idx{color:var(--muted)!important}
+html[data-theme] .mid .list .sec .tx:focus{background:var(--card)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 35%,transparent)!important}
+html[data-theme] .pgrid .pgadd{background:var(--card2)!important;border-color:var(--line)!important;color:var(--muted)!important}
+html[data-theme] .seq-bar{background:var(--card)!important;border-top-color:var(--line-soft)!important}
+html[data-theme] .omni{background:var(--card)!important;border-top-color:var(--line-soft)!important}
+html[data-theme] .float{background:var(--card)!important;border-color:var(--line)!important}
+html[data-theme] .float .fbar{background:var(--card)!important;border-bottom-color:var(--line-soft)!important}
+html[data-theme] .float .fbody{background:var(--card)!important}
+html[data-theme] .hbody{background:var(--main-bg, var(--bg))!important}
+html[data-theme] .home .hcard{background:var(--card)!important;border-color:var(--line)!important}
+
+/* 右栏边框/⠿ 手柄：停靠时左右拖调列宽，浮窗时抓取移动 */
+.float .fbar .grip{cursor:grab;padding:0 3px}
+.float.docked .fbar .grip{cursor:col-resize}
+.float .fbar .grip:hover{color:var(--acc)}
+
+/* 深色模式顶栏文字/图标可读性（原 console.css 把顶栏字色写死成黑色） */
+html:is([data-theme="macDark"], [data-theme="win11Contrast"]) header .brand,
+html:is([data-theme="macDark"], [data-theme="win11Contrast"]) header .plan,
+html:is([data-theme="macDark"], [data-theme="win11Contrast"]) header #planName{color:var(--ink)!important}
+html:is([data-theme="macDark"], [data-theme="win11Contrast"]) header button:not(#projBtn):not(#themeBtn):not(#hTheme):not(#wClose):not(.tool),
+html:is([data-theme="macDark"], [data-theme="win11Contrast"]) header .tool span,
+html:is([data-theme="macDark"], [data-theme="win11Contrast"]) header .hutil{color:var(--ink2)!important}
+html:is([data-theme="macDark"], [data-theme="win11Contrast"]) header .tool{color:#111}
+html:is([data-theme="macDark"], [data-theme="win11Contrast"]) header .tool i{filter:invert(1) brightness(1.18) saturate(.65)}
+html:is([data-theme="macDark"], [data-theme="win11Contrast"]) header .tool:hover i{filter:invert(1) brightness(1.38) saturate(.7)}
+
+/* 侧栏节目单：保留 6.3 的行间细横线（border-bottom），t3 下只换主题色、不丢分隔线；选中行仍用卡片底 + 左侧强调条 */
+html[data-theme] aside .item{margin:0!important;padding:8px 12px!important;border:0!important;
+  border-bottom:1px solid var(--line-soft)!important;border-radius:0!important;
+  font-weight:500!important;color:var(--ink2);position:relative;
+  transition:background .15s ease,color .15s ease,box-shadow .15s ease}
+html[data-theme] aside .item:last-child{border-bottom:0!important}
+html[data-theme] aside .item:hover{background:var(--hover)!important}
+html[data-theme] aside .item.on{background:var(--card)!important;color:var(--ink)!important;font-weight:500!important;
+  box-shadow:inset 0 1px 0 var(--line-soft),inset 0 -1px 0 var(--line-soft)}
+html[data-theme] aside .item.on::before{content:'';position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:0 3px 3px 0;
+  background:var(--acc);box-shadow:0 0 6px color-mix(in srgb,var(--acc) 40%,transparent)}
+html[data-theme] aside .item.on .n{color:var(--acc)!important}
+html[data-theme] aside .item.sel:not(.on){background:var(--hover)!important;box-shadow:inset 3px 0 0 var(--acc)}
+
+/* 整页强调色联动：把 console.css 里写死蓝色的按钮/选中项统一改走 --acc */
+html[data-theme] .pcard.on{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 26%,transparent)!important}
+html[data-theme] .sec .secTag.has,
+html[data-theme] input.secTag.secTagInput.has,
+html[data-theme] .tprow.on,
+html[data-theme] .librow.on{background:var(--acc-bg)!important;color:var(--acc-ink)!important;
+  border-color:color-mix(in srgb,var(--acc) 40%,var(--line))!important;box-shadow:inset 3px 0 0 var(--acc)!important}
+html[data-theme] .tprow .custom{color:var(--acc)!important;background:var(--acc-bg)!important}
+html[data-theme] .tpacts button:hover,
+html[data-theme] .tpfoot button:hover,
+html[data-theme] .tplpanel .tph .tplLibBtn:hover,
+html[data-theme] .libdActs button.ghost:hover{background:var(--acc-bg)!important;color:var(--acc-ink)!important;
+  border-color:color-mix(in srgb,var(--acc) 35%,transparent)!important}
+html[data-theme] .sec .markbtn:hover{background:var(--acc-bg)!important;color:var(--acc-ink)!important;
+  border-color:color-mix(in srgb,var(--acc) 40%,var(--line))!important}
+html[data-theme] .music-dock .md-smart.on,
+html[data-theme] .md-item.on,
+html[data-theme] .prompter-dock .ph button.on,
+html[data-theme] .pfloat.pinned .pfloat-ico.pin,
+html[data-theme] .pd-row .pd-main,
+html[data-theme] .float .media-bar button.on,
+html[data-theme] .mid .title #playSeq.has{background:var(--acc-bg)!important;
+  border-color:color-mix(in srgb,var(--acc) 38%,var(--line))!important;color:var(--acc-ink)!important}
+html[data-theme] .pcard:hover{border-color:var(--acc)!important}
+html[data-theme] .hcard.on{border-color:var(--acc)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 22%,transparent)!important}
+
+/* 材质 / 强调色切换时整页柔和过渡（工具区域颜色、选中条、卡片边框一起变） */
+html[data-theme] .app,html[data-theme] header,html[data-theme] aside,html[data-theme] .mid,
+html[data-theme] .float,html[data-theme] .home,html[data-theme] .home header,
+html[data-theme] aside .item{
+  transition:background-color .24s ease,background .24s ease,border-color .24s ease,color .24s ease,box-shadow .24s ease}
+@media (prefers-reduced-motion:reduce){
+  html[data-theme] .app,html[data-theme] header,html[data-theme] aside,html[data-theme] .mid,
+  html[data-theme] .float,html[data-theme] .home,html[data-theme] aside .item{transition:none!important}
+}
+
+/* 设置面板 · 本地资源存放路径（对应兼容投影软件「本地资源存放路径 D:/date」） */
+.setpanel{max-height:calc(100vh - 72px);overflow:auto}
+.setpanel .setsec{margin-top:10px;padding-top:9px;border-top:1px solid var(--line-soft)}
+.setpanel .setlocal-warn{font-size:11.5px;line-height:1.75;color:#e5484d;margin-bottom:8px;word-break:break-all}
+.setpanel .setlocal-row{display:flex;align-items:center;gap:6px;margin:4px 0 6px;font-size:12px;color:var(--ink)}
+.setpanel .setlocal-label{flex:0 0 auto;color:var(--ink);white-space:nowrap}
+.setpanel .setlocal-path{flex:1;min-width:0;color:var(--ink2);font-size:12px;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;direction:ltr;user-select:text}
+.setpanel .setlocal-btn{flex:0 0 auto;min-width:52px;height:28px;border:0;border-radius:5px;background:#1684fc;color:#fff;
+  font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.setpanel .setlocal-btn:hover{background:#0b74e8}
+.setpanel .setlocal-btn:disabled{opacity:.55;cursor:default}
+.setpanel .setlocal-hint{margin:2px 0 2px;word-break:normal;overflow-wrap:break-word}
+.setpanel .setlocal-hint b{color:var(--ink2);font-weight:600;user-select:text}
+
+/* 2026-12-25 界面字体先改 Tools3000 Noto Sans SC Medium，后按用户要求改学 Arke 字体（见文件末尾 Arke 主题段） */
+html,body,button,input,select,textarea{font-family:var(--ui-font,'Segoe UI Variable Text','Segoe UI','Microsoft YaHei UI','Microsoft YaHei','PingFang SC',system-ui,sans-serif);font-weight:var(--ui-font-weight,400)}
+/* 用户要求：左栏节目单字号在 18.75px 基础上减 15%（18.75 → 15.94px），编号/类型图标同步缩小 */
+aside .item{font-size:15.94px;line-height:1.36;padding:8px 12px;gap:8px;font-weight:var(--ui-font-weight,400)!important}
+aside .item.on{font-weight:var(--ui-font-weight,400)!important}
+aside .item .n{min-width:20px}
+aside .item .kindmk{width:16px;height:16px;margin-left:6px}
+aside .h #planSub,aside .h #planSub.mq{font-weight:500!important}
+
+/* 顶栏原先被 console.css 的高特异性规则单独设成 Microsoft YaHei UI Light，和左栏 Noto Sans SC 不一致；
+   这里统一全界面（含顶栏按钮/品牌/工具标签/预览条按钮）都用 Tools3000 的 Noto Sans SC Medium。 */
+.app header,.app header .brand,.app header .plan,
+.app header button,.app header button.tool span,
+.app header #backHome,.app header #projBtn,.app header #themeBtn.thpill,.app header #themeBtn.thpill .thp-txt,
+#fProj,.fbar button,.fbar{font-family:var(--ui-font,'Segoe UI Variable Text','Segoe UI','Microsoft YaHei UI','Microsoft YaHei','PingFang SC',system-ui,sans-serif)!important}
+
+/* 顶栏字体统一细一点、不加粗：只有 Tools3000 的 Noto Sans SC Medium 一档字重（font-weight:500），
+   不能再让 600/700 触发浏览器合成加粗，否则各处粗细不一。 */
+.app header,.app header .brand,.app header .plan,
+.app header button,.app header button.tool span,
+.app header #themeBtn.thpill,.app header #themeBtn.thpill .thp-txt{font-weight:var(--ui-font-weight,400)!important}
+.app header #themeBtn.thpill .thp-txt{font-weight:var(--ui-font-weight,400)!important}
+
+/* 左栏返回箭头底色：跟顶栏融为一体（透明底，不再是一块发白的卡片色方块） */
+.app header #backHome{
+  display:inline-flex!important;align-items:center;justify-content:center;
+  height:34px!important;padding:0 11px!important;margin:0!important;
+  background:transparent!important;border:1px solid transparent!important;border-radius:8px!important;
+  color:var(--ink2)!important;font-size:18px!important;font-weight:500!important;line-height:1!important;
+  box-shadow:none!important}
+.app header #backHome:hover{background:var(--hover)!important;color:var(--ink)!important}
+
+/* 2026-12-25 顶栏「打开投影 F1」与后面「主题设置」完全同款：
+   同样高度/字号/圆角、透明描边、card2 底，不再固定蓝框、不再被高特异性规则撑大 */
+.app header #projBtn{
+  display:inline-flex!important;align-items:center;justify-content:center;
+  height:34px!important;min-height:0!important;padding:0 12px!important;margin:0!important;
+  background:var(--card2)!important;border:1px solid transparent!important;border-radius:8px!important;
+  color:var(--ink2)!important;font-family:inherit!important;font-size:17.25px!important;font-weight:500!important;
+  line-height:1!important;white-space:nowrap;box-shadow:none!important;
+  transition:background .15s,border-color .15s,color .15s}
+.app header #projBtn:hover{background:var(--hover)!important;border-color:var(--line)!important;color:var(--ink)!important}
+.app header #projBtn.proj-on{background:var(--acc-bg)!important;border-color:var(--acc)!important;color:var(--acc-ink)!important;font-weight:500!important}
+/* 2026-12-28：顶栏「保存」有未保存改动时与「打开投影」开启态同款变色提示 */
+html body .app header #saveBtn.save-dirty{background-color:var(--acc-bg)!important;border-color:var(--acc)!important;color:var(--acc-ink)!important;font-weight:500!important}
+html body .app header #saveBtn.save-dirty:hover{background-color:var(--acc-bg)!important;border-color:var(--acc)!important;color:var(--acc-ink)!important}
+
+/* 图钉：📌 emoji 不跟随主题色，换成主题色内联 SVG（默认 muted，悬停 ink，钉住用强调色） */
+.pin-svg{width:1em;height:1em;display:block;fill:currentColor}
+.drawer .dh .d-pin,.dh .d-pin{color:var(--muted)!important;background:transparent!important;border-color:transparent!important}
+.drawer .dh .d-pin:hover,.dh .d-pin:hover{color:var(--ink)!important;background:var(--hover)!important}
+.drawer .dh .d-pin.on,.dh .d-pin.on{color:var(--acc)!important;background:var(--acc-bg)!important}
+.float .fbar .pin,.fbar .pin{color:var(--muted)!important;background:transparent!important}
+.float .fbar .pin:hover,.fbar .pin:hover{color:var(--ink)!important;background:var(--hover)!important}
+.float .fbar .pin.on,.fbar .pin.on{color:var(--acc)!important;background:var(--acc-bg)!important}
+.pfloat-ico.pin{color:var(--muted)!important}
+.pfloat-ico.pin:hover{color:var(--ink)!important}
+.pfloat-ico.pin.on{color:var(--acc)!important}
+
+/* 右栏停靠面板四角稍微圆角（参考 Tools3000 的圆角边），浮窗保持 10px */
+.float.docked{border-radius:10px!important}
+
+/* 窗口控制按钮（顶栏 / 首页）：改成 Tools3000 同款顺序「最小化 — / 还原 ❐ / 关闭 ×」+ 细线 SVG 图标 */
+.wctl .wico{width:16px;height:16px;display:block;margin:0 auto;fill:none;stroke:currentColor;
+  stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.wctl button{display:inline-flex;align-items:center;justify-content:center;color:var(--ink2)!important}
+.wctl button:hover{color:var(--ink)!important}
+.wctl button.wclose:hover{color:#fff!important}
+
+/* 右栏「收起侧边栏」按钮（参考 Tools3000 的侧栏收起图标，快捷键 Ctrl+B）；收起后右上角保留展开按钮 */
+.float .fbar .fside{display:inline-flex!important;align-items:center;justify-content:center;padding:0 5px!important;
+  color:var(--muted)!important;background:transparent!important;border-color:transparent!important}
+.float .fbar .fside:hover{color:var(--ink)!important;background:var(--hover)!important}
+.side-ico{width:17px;height:17px;display:block;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.float.docked.collapsed{display:none!important}
+.dock-reopen{position:fixed;right:10px;top:86px;z-index:60;width:34px;height:34px;display:inline-flex;align-items:center;
+  justify-content:center;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--muted);
+  cursor:pointer;box-shadow:0 2px 8px rgba(12,20,36,.10)}
+.dock-reopen:hover{background:var(--hover);color:var(--ink)}
+
+/* ===== Arke 主题（2026-12-25 用户要求「主题弄个arke的，字体也学arke」）=====
+   源码依据：github.com/Koimsurai/Arke crates/ui/src/theme.rs：
+   字体 WINDOWS_UI_FONT = "Segoe UI Variable Text"（中文 DirectWrite 回退 Microsoft YaHei UI），正文常规 400、标题 semibold；
+   浅色 ground #f3f3f3 / surface #fbfbfb / overlay #ffffff / ink #1b1b1b / signal #c2410c；深色 #101012 / #18191b / #cdd0d5 / #fb923c。 */
+html,body,button,input,select,textarea{
+  font-family:var(--ui-font,'Segoe UI Variable Text','Segoe UI','Microsoft YaHei UI','Microsoft YaHei','PingFang SC',system-ui,sans-serif)}
+aside .item,aside .item.on,aside .h #planSub,aside .h #planSub.mq,
+.app header,.app header .brand,.app header .plan,
+.app header button,.app header button.tool span,
+.app header #backHome,.app header #projBtn,.app header #themeBtn.thpill,.app header #themeBtn.thpill .thp-txt,
+#fProj,.fbar button,.fbar{font-family:var(--ui-font,'Segoe UI Variable Text','Segoe UI','Microsoft YaHei UI','Microsoft YaHei','PingFang SC',system-ui,sans-serif)!important}
+.app header,.app header .brand,.app header .plan,
+.app header button,.app header button.tool span,
+.app header #themeBtn.thpill,.app header #themeBtn.thpill .thp-txt{font-weight:var(--ui-font-weight,400)!important}
+.app header #themeBtn.thpill .thp-txt{font-weight:var(--ui-font-weight,400)!important}
+aside .item,aside .item.on,aside .h #planSub,aside .h #planSub.mq{font-weight:var(--ui-font-weight,400)!important}
+
+/* 选中 / 未选中：照 Arke & Tools3000 侧栏 —— 选中 = 中性灰圆角 pill，未选中 = 透明；不再用强调色淡底和左强调条 */
+html[data-theme] aside .item{border-radius:8px!important;border-left:0!important;font-weight:var(--ui-font-weight,400)!important}
+html[data-theme] aside .item.on{background:color-mix(in srgb,var(--ink) 8%,transparent)!important;color:var(--ink)!important;
+  font-weight:var(--ui-font-weight,400)!important;box-shadow:none!important;border-radius:8px!important}
+html[data-theme] aside .item.on::before{display:none!important}
+html[data-theme] aside .item.on .n{color:var(--muted)!important}
+html[data-theme] .mid .list .sec{margin:0 6px!important;padding:7px 8px!important;border-radius:8px!important}
+html[data-theme] .mid .list .sec.on{background:color-mix(in srgb,var(--ink) 8%,transparent)!important;
+  border-left-color:transparent!important;border-radius:8px!important}
+html[data-theme] .mid .list .sec.on .tx{color:var(--ink)!important}
+
+/* ===== 2026-12-25 用户追加 ===== */
+/* 1) 编辑台左边「可编辑页面」栏加宽：204 → 300px，当前文字标签不再折行，文字提示显示完整 */
+body.editdesk .edesk-rail{flex:0 0 300px!important;width:300px!important;padding:0 8px 12px!important}
+body.editdesk .edesk-rail-h{padding:10px 4px 8px!important}
+body.editdesk .edesk-rail-h b{font-size:13px!important;white-space:nowrap}
+body.editdesk .edesk-rail-h span{font-size:11px!important;white-space:nowrap}
+body.editdesk #edeskAddPage{font-size:11.5px!important;padding:5px 9px!important;border-radius:7px!important}
+body.editdesk .edesk-textbar{gap:8px!important;padding:8px 4px 10px!important;align-items:flex-start}
+body.editdesk .edesk-textbar label{flex:0 0 auto!important;white-space:nowrap!important;font-size:11.5px!important;
+  line-height:1.3!important;padding-top:6px!important;color:var(--muted)!important}
+body.editdesk #edeskText{flex:1!important;min-width:0!important;height:52px!important;max-height:110px!important;
+  font-size:12.5px!important;line-height:1.5!important;padding:6px 8px!important;border-radius:8px!important}
+
+/* 2) 模板面板：行摘要 + 右侧样式明细 + 右键菜单（Arke 中性灰圆角风格） */
+.tplpanel .tplist{display:flex;flex-direction:column}
+.tplpanel .tprow{flex-direction:column;align-items:stretch;gap:3px;padding:10px 14px!important;border-radius:8px}
+.tplpanel .tprow-top{display:flex;align-items:center;gap:8px;min-width:0}
+.tplpanel .tprow-sub{font-size:12px;color:#6e6e6e;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tplpanel .tprow.on{background:#ececec!important;color:#1b1b1b!important;box-shadow:none!important}
+html[data-theme] .tplpanel .tprow.on{background:#ececec!important;color:#1b1b1b!important;box-shadow:none!important}
+/* 右栏补全完整样式明细后需要更高内容区，避免 tpacts 溢出盖到 tpfoot；超高时右栏自身滚动 */
+.tplpanel .tpbody{height:min(640px,calc(100vh - 205px))!important}
+.tplpanel .tpdetail{min-height:0;overflow-y:auto;padding-right:2px}
+.tplpanel .tpdprev{min-height:190px!important}
+.tplpanel .tprow.on .nm{color:#1b1b1b!important;font-weight:600}
+.tplpanel .tplist-foot{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 14px;margin-top:auto;
+  border-top:1px solid #ececec;font-size:12px;color:#6e6e6e;background:#fafafa;border-radius:0 0 10px 10px}
+.tplpanel .tpdmeta{font-size:12px;line-height:1.5;color:#6e6e6e;word-break:break-all}
+.tplpanel .tpdspec{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tplpanel .tpdspec-col{border:1px solid #e7e7e7;border-radius:10px;background:#fbfbfb;padding:8px 10px;min-width:0}
+.tplpanel .tpdspec-col h5{margin:0 0 6px;font-size:12px;font-weight:600;color:#1b1b1b}
+.tplpanel .tpdspec-col dl{display:grid;grid-template-columns:44px 1fr;gap:3px 6px;margin:0;font-size:11.5px;line-height:1.45}
+.tplpanel .tpdspec-col dt{color:#8a8a8a;margin:0}
+.tplpanel .tpdspec-col dd{margin:0;color:#333;min-width:0;word-break:break-all}
+.tplpanel .tpdfoot{display:flex;flex-wrap:wrap;gap:4px 12px;padding:6px 10px;border:1px solid #e7e7e7;
+  border-radius:8px;background:#f7f7f7;font-size:11.5px;color:#555}
+.tplpanel .tpacts button,.tplpanel .tpfont button,.tplpanel .tpfoot button,.tplpanel .tpfoot input{
+  font-family:inherit;font-weight:400}
+.tplctx{position:fixed;z-index:90;min-width:196px;background:#fbfbfb;border:1px solid #dedede;border-radius:10px;
+  padding:5px;box-shadow:0 14px 36px rgba(0,0,0,.18);color:#1b1b1b}
+.tplctx-h{padding:6px 9px 5px;font-size:11px;color:#777;border-bottom:1px solid #ececec;margin-bottom:4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.tplctx button{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;border:0;
+  background:transparent;border-radius:6px;padding:7px 9px;font-size:13px;font-family:inherit;font-weight:400;
+  color:#1b1b1b;cursor:pointer;text-align:left}
+.tplctx button span{font-size:11px;color:#8a8a8a}
+.tplctx button:hover{background:#e7e7e7}
+.tplctx button:disabled{opacity:.45;cursor:default}
+.tplctx button.warn{color:#b42318}
+.tplctx-sep{height:1px;background:#ececec;margin:4px 2px}
+
+/* 3) 底部搜歌/经文（OmniBar）与抽屉：照 Arke 文件列表 —— 中性纸面、卡片分组、圆角图标块、行分隔、常规字重 */
+html[data-theme] .omni-pop{padding:10px;gap:10px;background:transparent!important;border:0!important;box-shadow:none!important}
+html[data-theme] .omni-group{border:1px solid var(--line)!important;border-radius:12px!important;
+  background:var(--card)!important;overflow-y:auto!important;max-height:min(55vh,460px)!important}
+html[data-theme] .omni-group + .omni-group{border-left:1px solid var(--line)!important}
+html[data-theme] .omni-group-h{padding:10px 14px!important;background:var(--card2)!important;
+  border-bottom:1px solid var(--line)!important;font-size:14px!important;font-weight:600!important;color:var(--ink)!important}
+html[data-theme] .omni-group-h span{font-size:12px!important;color:var(--muted)!important}
+html[data-theme] .omni-item{align-items:center!important;gap:12px!important;padding:10px 14px!important;
+  border-bottom:1px solid var(--line-soft)!important;border-radius:0!important}
+html[data-theme] .omni-item:hover{background:var(--hover)!important}
+html[data-theme] .omni-item .oi-ic{width:36px!important;height:36px!important;flex:0 0 36px!important;
+  border-radius:9px!important;background:color-mix(in srgb,var(--acc) 12%,var(--card))!important;
+  color:var(--acc)!important;font-size:15px!important;font-weight:500!important}
+html[data-theme] .omni-item b{font-size:15px!important;font-weight:600!important;color:var(--ink)!important;line-height:1.4!important}
+html[data-theme] .omni-item em{font-size:13px!important;line-height:1.5!important;color:var(--muted)!important}
+html[data-theme] .omni-item .oi-plus{color:var(--acc)!important;font-size:21px!important;font-weight:400!important;
+  width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px}
+html[data-theme] .omni-item:hover .oi-plus{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+html[data-theme] .omni-bar{height:44px!important;border-radius:12px!important;background:var(--card)!important;
+  border-color:var(--line)!important;padding:0 12px!important}
+html[data-theme] .omni-bar:focus-within,html[data-theme] .omni.has .omni-bar{
+  border-color:var(--acc)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 16%,transparent)!important}
+html[data-theme] .omni-bar input{font-family:inherit!important;font-weight:400!important}
+html[data-theme] .omni-empty-row{padding:12px 14px!important;font-size:13px!important;color:var(--muted)!important}
+
+/* 抽屉（诗歌/经文/背景/模板）统一 Arke 观感：大圆角纸面 + 中性灰选中 pill + 常规字重 */
+html[data-theme] .drawer .dh{font-weight:400!important}
+html[data-theme] .drawer .dtab.on,html[data-theme] .drawer .tabs button.on{
+  background:color-mix(in srgb,var(--ink) 8%,transparent)!important;color:var(--ink)!important;border-color:transparent!important}
+html[data-theme] .drawer button{font-weight:400}
+
+/* ===== 6.3 对齐（2026-12-28）：皮肤网格面板 / 老胶囊入口 / 顶栏白底 / 中栏标题条 / 编排栏 / 窗口悬停 ===== */
+:root{
+  --btn-bg:#e8e8e8;--btn-bg-hover:#dcdcdc;--btn-bg-on:#d2d2d2;--btn-ink:#1b1b1b;
+  --seq-blue-bg:#e8f2ff;--seq-blue-ink:#12386f;--seq-blue:#007aff;--seq-blue-hover:#d6e8ff;
+}
+html:is([data-theme="macDark"], [data-theme="win11Contrast"]){
+  --btn-bg:#3a3a3c;--btn-bg-hover:#464649;--btn-bg-on:#55565b;--btn-ink:#f2f2f7;
+  --seq-blue-bg:#103454;--seq-blue-ink:#eaf4ff;--seq-blue:#6cb6ff;--seq-blue-hover:#16406a;
+}
+
+/* 主题入口老胶囊 .thpill（6.3 副本原版：图标 + 圆点 + 外观 + 箭头） */
+.thpill{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;
+  height:34px;padding:0 11px!important;border:1px solid transparent!important;border-radius:9px!important;
+  background:transparent!important;color:var(--ink2)!important;cursor:pointer;flex:0 0 auto;
+  font-family:var(--ui-font)!important;font-weight:500!important;line-height:1;white-space:nowrap;
+  transition:background .12s,border-color .12s,color .12s;box-shadow:none!important}
+.thpill:hover{background:var(--hover)!important;border-color:var(--line-soft)!important;color:var(--ink)!important}
+.thpill.open{background:var(--seq-blue-bg)!important;border-color:transparent!important;color:var(--seq-blue-ink)!important}
+.thpill.open .thp-ic,.thpill.open .thp-chev{color:var(--seq-blue)!important}
+.thpill.open .thp-txt{color:var(--seq-blue-ink)!important}
+.thpill.open .thp-chev{transform:rotate(180deg)}
+.thp-ic{display:inline-flex;align-items:center;justify-content:center;color:var(--muted);flex:0 0 auto}
+.thp-ic svg{width:15px;height:15px;display:block}
+.thp-dot{width:9px;height:9px;border-radius:50%;background:var(--acc);flex:0 0 9px;
+  box-shadow:0 0 0 1px rgba(0,0,0,.14) inset}
+.thp-txt{font-size:13px;font-weight:500;line-height:1;white-space:nowrap;max-width:84px;overflow:hidden;text-overflow:ellipsis}
+.thp-chev{display:inline-flex;align-items:center;justify-content:center;color:var(--muted);flex:0 0 auto;transition:transform .15s}
+.thp-chev svg{width:12px;height:12px;display:block}
+/* 首页/三栏顶栏老胶囊尺寸（与 6.3 实测：首页 36px 宽约 100、编辑 34px、≤1500 32px） */
+.home header #hTheme.thpill{height:36px!important;padding:0 9px 0 8px!important;gap:6px!important;border-radius:7px!important;font-size:14px!important}
+.home header #hTheme .thp-ic,.home header #hTheme .thp-ic svg{width:17px!important;height:17px!important}
+.home header #hTheme .thp-dot{width:8px!important;height:8px!important;flex-basis:8px!important}
+.home header #hTheme .thp-txt{font-size:14px!important}
+.home header #hTheme .thp-chev svg{width:11px!important;height:11px!important}
+.app header #themeBtn.thpill{height:34px!important;padding:0 9px 0 8px!important;gap:6px!important;border-radius:8px!important;
+  color:var(--ink2)!important;font-weight:500!important;background:transparent!important;border-color:transparent!important}
+.app header #themeBtn.thpill:hover{background:var(--hover)!important;color:var(--ink)!important}
+.app header #themeBtn.thpill.open{background:var(--seq-blue-bg)!important;color:var(--seq-blue-ink)!important}
+.app header #themeBtn .thp-txt{font-size:14px!important}
+@media (max-width:1500px){
+  .app header #themeBtn.thpill{height:32px!important;font-size:12px!important;gap:5px!important;
+    padding:0 7px 0 6px!important;border-radius:7px!important}
+  .app header #themeBtn .thp-ic,.app header #themeBtn .thp-ic svg{width:15px!important;height:15px!important}
+  .app header #themeBtn .thp-dot{width:7px!important;height:7px!important;flex-basis:7px!important}
+  .app header #themeBtn .thp-txt{font-size:12px!important}
+  .app header #themeBtn .thp-chev svg{width:10px!important;height:10px!important}
+}
+
+/* 皮肤网格面板（6.3 副本原版 420px、四列、.sw 三色块 + .tn 名称） */
+.themepanel.open{display:block}
+.themepanel .tph2{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px;color:var(--ink);font-size:13px;font-weight:700}
+.themepanel .tph2 b{font-size:13px}
+.themepanel .tph2 span{font-size:11.5px;font-weight:400;color:var(--muted)}
+.themepanel .themes{gap:8px!important}
+.t3sec{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px;color:var(--ink);font-size:13px;font-weight:700}
+.t3sec em{font-style:normal;font-size:12px;font-weight:600;color:var(--acc)}
+.t3sec-sep{margin-top:12px;padding-top:11px;border-top:1px solid var(--line-soft)}
+.t3fontbox{border:1px solid var(--line);border-radius:11px;background:var(--card2);padding:1px 10px;margin-bottom:2px}
+.t3frow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line-soft);min-height:34px}
+.t3frow:last-child{border-bottom:0}
+.t3fic{width:24px;height:24px;flex:0 0 24px;display:inline-flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:600;color:var(--ink2);font-family:"Segoe UI",Arial,sans-serif}
+.t3fic-blank{visibility:hidden}
+.t3flab{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.t3flab b{font-size:12px;font-weight:600;color:var(--ink);line-height:1.25}
+.t3flab span{font-size:11px;color:var(--muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t3fsel{flex:0 1 176px;min-width:0;max-width:176px;height:28px;border:1px solid var(--line);border-radius:7px;
+  background:var(--card);color:var(--ink);font-size:11.5px;padding:0 6px;font-family:var(--ui-font);cursor:pointer;outline:none}
+.t3fsel:hover{border-color:var(--acc)}
+.t3fsel:focus{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+
+/* 顶栏按 6.3 副本：默认白底 + 1px 描边；工具钮白底无框；首页设置/互联/转移/管理同样白底描边 */
+html body .app header > button#backHome,
+html body .app header > button#saveBtn,
+html body .app header > button#transferBtn,
+html body .app header > button#setBtn,
+html body .app header > button#kbdHelp,
+html body .app header > button.hutil,
+html body .home header > button#hTransfer,
+html body .home header > button#tInboxHome,
+html body .home header > button#hPhone,
+html body .home header > button#hSet{
+  background-color:var(--card)!important;background-image:none!important;
+  border:1px solid var(--line)!important;color:#111!important;box-shadow:none!important;
+}
+html body .home header > button#hManage:not(.on){
+  background-color:var(--card)!important;background-image:none!important;
+  border:1px solid var(--line)!important;color:#111!important;box-shadow:none!important;
+}
+/* 2026-12-28：首页「＋ 新建场次」不要蓝底，跟其它首页顶栏按钮同款白底细框 */
+html body .home header > button#hNew{
+  background-color:var(--card)!important;background-image:none!important;
+  border:1px solid var(--line)!important;color:#111!important;font-weight:500!important;box-shadow:none!important;
+}
+html body .home header > button#hNew:hover{
+  background-color:var(--hover)!important;border-color:var(--line)!important;color:#111!important;
+}
+html body .app header > button#backHome:hover,
+html body .app header > button#saveBtn:hover,
+html body .app header > button#transferBtn:hover,
+html body .app header > button#setBtn:hover,
+html body .app header > button#kbdHelp:hover,
+html body .app header > button.hutil:hover,
+html body .home header > button#hTransfer:hover,
+html body .home header > button#hManage:not(.on):hover,
+html body .home header > button#tInboxHome:hover,
+html body .home header > button#hPhone:hover,
+html body .home header > button#hSet:hover{
+  background-color:var(--hover)!important;border-color:var(--line)!important;color:#111!important;
+}
+html body .app header > button.tool:not(.on),
+html body .home header > button.tool:not(.on){
+  background-color:var(--card)!important;background-image:none!important;
+  border:0!important;box-shadow:none!important;
+}
+html body .app header > button.tool:not(.on):hover,
+html body .home header > button.tool:not(.on):hover{background-color:var(--hover)!important}
+
+/* 窗口按钮：默认透明，悬停浅灰 #dcdcdc，关闭悬停深灰 #4a4a4a */
+.wctl button{background:transparent!important;border:0!important;border-radius:8px!important;color:var(--ink2)!important;
+  transition:background .12s ease,color .12s ease}
+.wctl button:hover{background:var(--btn-bg-hover)!important;color:var(--ink)!important}
+.wctl button:active{background:var(--btn-bg-on)!important}
+.wctl button.wclose:hover,.wctl button.wclose:active{background:#4a4a4a!important;color:#fff!important}
+
+/* 右栏工具条：改回老版 1.1 观感（走 console.css 原规则：白底描边、按窗口宽度收紧换行；不再套 6.3 灰底大按钮） */
+
+/* 中栏标题条：页面/歌词连体分段（46×32），拼接/播放/冻结白底描边 34 高 */
+html body .mid .title{gap:6px!important;padding:10px 14px 8px!important;align-items:center!important}
+html body .mid .title .midtabs{display:flex!important;gap:0!important;height:34px!important;flex:0 0 auto!important;
+  border:1px solid var(--line)!important;border-radius:8px!important;overflow:hidden!important;background:var(--card)!important;
+  margin-left:0!important;padding:0!important}
+html body .mid .title .midtabs button{width:46px!important;min-width:46px!important;flex:0 0 46px!important;
+  height:32px!important;min-height:32px!important;padding:0!important;border:0!important;border-right:1px solid var(--line)!important;
+  border-radius:0!important;background:var(--card)!important;color:var(--ink2)!important;
+  font-size:13px!important;font-weight:400!important;line-height:1!important;font-family:inherit!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;box-shadow:none!important}
+html body .mid .title .midtabs button:last-child{border-right:0!important}
+html body .mid .title .midtabs button:hover{background:var(--card)!important;color:var(--ink)!important}
+html body .mid .title .midtabs button.on,
+html body .mid .title .midtabs button.on:hover{background:var(--seq-blue-bg)!important;color:var(--seq-blue-ink)!important;font-weight:400!important}
+html body .mid .title .playctl{display:inline-flex!important;align-items:center!important;gap:6px!important;
+  margin-left:0!important;padding-left:0!important;border:0!important;flex:0 0 auto!important;white-space:nowrap!important}
+html body .mid .title :is(#pageAdd,#pageSplice,#playBtn,#freezeBtn){
+  width:auto!important;min-width:60px!important;height:34px!important;min-height:34px!important;
+  flex:0 0 auto!important;margin-left:0!important;padding:0 12px!important;
+  border:1px solid var(--line)!important;border-radius:8px!important;
+  background:var(--card)!important;color:var(--ink2)!important;
+  font-size:13px!important;font-weight:400!important;line-height:1!important;font-family:inherit!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;
+  box-sizing:border-box!important;box-shadow:none!important}
+html body #fProj{font-size:17.25px!important}
+html body .mid .title :is(#pageAdd,#pageSplice,#playBtn,#freezeBtn):hover{border-color:var(--acc)!important;color:var(--acc)!important;background:var(--card)!important}
+html body .mid .title #playBtn{width:48px!important;min-width:48px!important;padding:0!important;font-size:16px!important}
+html body .mid .title #playBtn.on{background:var(--seq-blue-bg)!important;border-color:#bcd4ff!important;color:var(--seq-blue-ink)!important}
+html body .mid .title #freezeBtn.freeze-on{background:var(--seq-blue-bg)!important;border-color:#bcd4ff!important;color:var(--seq-blue-ink)!important;font-weight:500!important}
+html body .mid:not(.showpages) .title #pageAdd{display:none!important}
+html body .mid.showpages .title #pageAdd{display:inline-flex!important}
+
+/* 列表/歌词选中行恢复 6.3 淡蓝底 + 蓝左条（缩略图视图白底 + 蓝描边） */
+html body .mid .list .sec.on,html body .sec.on,
+html[data-theme] body .mid .list .sec.on,html[data-theme] body .sec.on{
+  background-color:var(--seq-blue-bg)!important;border-left-color:var(--seq-blue)!important;
+  outline:none!important;box-shadow:none!important;
+}
+html[data-theme] body .mid .list.thumb .sec.on{background-color:var(--card)!important;outline:2px solid var(--seq-blue)!important;outline-offset:-2px!important}
+html body .mid .list .sec.on .tx,html body .sec.on .tx{color:var(--ink)!important}
+
+/* 底部播放顺序编排栏：淡蓝底蓝字、无边框；无编排只留「编排」，区间/翻页 hidden */
+html body .seq-bar{display:flex;align-items:center;gap:6px;flex:0 0 auto;padding:6px 14px;
+  background:var(--card)!important;border-top:1px solid var(--line-soft)!important;
+  flex-wrap:wrap;white-space:normal;overflow-x:visible;max-height:none!important;min-height:0!important}
+html body .seq-bar[hidden],html body .seq-bar [hidden]{display:none!important}
+html body #seqBar #playSeq.seq-edit,html body .seq-bar .seq-edit{height:30px!important;min-height:30px!important;padding:0 12px!important;
+  border:0!important;border-radius:7px!important;background-color:var(--seq-blue-bg)!important;color:var(--seq-blue-ink)!important;
+  font:inherit!important;font-size:12.5px!important;font-weight:400!important;cursor:pointer;flex:0 0 auto;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap}
+html body #seqBar #playSeq.seq-edit:hover,html body .seq-bar .seq-edit:hover{background-color:var(--seq-blue-hover)!important;color:var(--seq-blue-ink)!important}
+html body #seqBar #playSeq.seq-edit.has,html body .seq-bar .seq-edit.has{background-color:var(--seq-blue-bg)!important;color:var(--seq-blue-ink)!important;font-weight:400!important}
+html body .seq-bar .seq-bar-lab{font-size:11.5px;color:var(--muted);flex:0 0 auto;margin-right:2px}
+html body .seq-bar .seq-range{display:inline-flex;align-items:center;flex:0 0 auto;border:0;border-radius:7px;
+  background-color:var(--seq-blue-bg)!important;color:var(--seq-blue);font-size:12.5px;line-height:1.2;overflow:hidden}
+html body .seq-bar .seq-range-main{height:30px!important;min-height:0!important;padding:0 4px 0 10px!important;
+  border:0!important;border-radius:0!important;background-color:transparent!important;color:var(--seq-blue)!important;
+  font:inherit!important;font-size:12.5px!important;font-weight:600!important;line-height:1!important;cursor:pointer;display:inline-flex;align-items:center}
+html body .seq-bar .seq-range-main:hover{background-color:transparent!important;color:var(--seq-blue-ink)!important}
+html body .seq-bar .seq-range .rm{height:30px!important;min-height:0!important;padding:0 8px 0 2px!important;
+  border:0!important;border-radius:0!important;background-color:transparent!important;color:var(--seq-blue-ink)!important;opacity:.55;
+  font-size:14px!important;line-height:1!important;cursor:pointer;display:inline-flex;align-items:center}
+html body .seq-bar .seq-range .rm:hover{background-color:transparent!important;color:#c0392b!important;opacity:1}
+html body .seq-bar .seq-nav{margin-left:auto;flex:0 0 auto;gap:6px;display:inline-flex;align-items:center}
+html body .seq-bar .seq-nav[hidden]{display:none!important}
+html body .seq-bar .seq-nav button{width:auto!important;min-width:0!important;height:30px!important;min-height:30px!important;
+  padding:0 12px!important;border:0!important;border-radius:7px!important;
+  background-color:var(--seq-blue-bg)!important;color:var(--seq-blue-ink)!important;font-size:12.5px!important;font-weight:500!important;
+  line-height:1!important;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+html body .seq-bar #pagePrev,html body .seq-bar #pageNext{padding:0 12px!important;min-width:0!important;width:auto!important;height:30px!important}
+html body .seq-bar .seq-nav button:hover{background-color:var(--seq-blue-hover)!important;color:var(--seq-blue-ink)!important}
+
+/* ≤1500：保存/转移回到 6.3 实测 36 高/16 字号/7 圆角；返回与打开投影同 6.3 规格 */
+@media (max-width:1500px){
+  .app header #saveBtn,.app header #transferBtn{
+    font-size:16px!important;height:36px!important;min-height:36px!important;padding:0 16px!important;
+    border-radius:7px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    box-sizing:border-box!important;line-height:1!important}
+  .app header #backHome{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    height:32px!important;min-height:32px!important;padding:0 8px!important;font-size:15px!important;border-radius:7px!important}
+  .app header #projBtn{height:32px!important;min-height:32px!important;padding:0 9px!important;font-size:17.25px!important;border-radius:7px!important}
+  /* 6.3 实测工具钮 tAdd/tSong/tPhone：60×56、圆角6、字号12.5、白底无框 */
+  .app header button.tool,.home header button.tool{width:60px!important;height:56px!important;padding:3px 0!important;border-radius:6px!important;gap:1px!important}
+  .app header button.tool span,.home header button.tool span{font-size:12.5px!important}
+  .app header button.tool i svg,.home header button.tool i svg{width:22px!important;height:22px!important}
+}
+
+/* ===== 6.3 对齐（全宽度 2026-12-28）：保存/转移 36 高 16 字 7 圆角 0 16 内边距（97/83 宽）；右栏工具条已改回老版 1.1 =====
+   上面的 ≤1500 块只服务窄窗，这几条放顶层保证 1920 等大窗和 1482 窄窗同一套 6.3 规格。 */
+html body .app header #saveBtn,
+html body .app header #transferBtn{
+  font-size:16px!important;height:36px!important;min-height:36px!important;padding:0 16px!important;
+  border-radius:7px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;line-height:1!important;white-space:nowrap!important}
+html body .app header #saveBtn .sav-caret{font-size:10px!important;margin-left:3px!important;opacity:.62!important;vertical-align:1px!important}
+
+/* ===== 右栏「小编辑」窗口（2026-12-28，参考 6.3 右栏 freeEdit 小窗口；只留用户指定工具条） ===== */
+html body .float #qeditbar.qeditbar{
+  display:flex!important;flex-wrap:wrap;align-items:center;gap:4px!important;
+  padding:6px 8px!important;background:var(--card,#fff)!important;border-bottom:1px solid var(--line,#ddd)!important;
+  color:var(--text,#222)!important;font-size:13px!important;line-height:1!important;box-sizing:border-box!important;
+}
+html body .float #qeditbar .qedit-title{font-size:13px!important;font-weight:700!important;margin-right:2px!important}
+html body .float #qeditbar button{
+  height:26px!important;min-width:26px!important;padding:0 7px!important;font-size:13px!important;font-weight:400!important;
+  background:#fff!important;border:1px solid #d8dde3!important;border-radius:5px!important;color:#333!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;box-sizing:border-box!important;
+}
+html body .float #qeditbar button:hover{border-color:var(--acc,#2f7bd6)!important;color:var(--acc,#2f7bd6)!important}
+html body .float #qeditbar button.on{background:var(--acc,#2f7bd6)!important;border-color:var(--acc,#2f7bd6)!important;color:#fff!important}
+html body .float #qeditbar #qFont{max-width:118px!important;height:26px!important;font-size:13px!important;padding:0 4px!important;background:#fff!important;border:1px solid #d8dde3!important;border-radius:5px!important;color:#333!important}
+html body .float #qeditbar #qLineSel{height:26px!important;font-size:13px!important;padding:0 4px!important;background:#fff!important;border:1px solid #d8dde3!important;border-radius:5px!important;color:#333!important}
+html body .float #qeditbar #qSize{width:50px!important;height:26px!important;font-size:13px!important;text-align:center!important;padding:0 2px!important;background:#fff!important;border:1px solid #d8dde3!important;border-radius:5px!important;color:#333!important;box-sizing:border-box!important}
+html body .float #qeditbar .qsw-wrap{position:relative!important;display:inline-flex!important}
+html body .float #qeditbar .qsw{padding:0 3px!important}
+html body .float #qeditbar .qsw i{display:block!important;width:18px!important;height:14px!important;border-radius:3px!important;border:1px solid rgba(0,0,0,.18)!important}
+html body .float #qeditbar #qColor.chide{position:absolute!important;left:0!important;top:0!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+html body .float #qeditbar .qsp{flex:1 1 auto!important}
+html body .float #qeditbar .qdone{background:var(--acc,#2f7bd6)!important;border-color:var(--acc,#2f7bd6)!important;color:#fff!important}
+
+html body #stage.qe-on{overflow:hidden!important;background:#111!important}
+html body #stage.qe-on > .qe-bg{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;display:block!important;z-index:1!important}
+html body #stage #qeLayer.qe-layer{position:absolute!important;inset:0!important;z-index:3!important;pointer-events:none!important;overflow:hidden!important}
+html body #stage #qeLayer .qe-fb{pointer-events:auto!important;cursor:text!important;outline:1px dashed rgba(255,255,255,.25)!important;outline-offset:1px!important;min-height:1em!important}
+html body #stage #qeLayer .qe-fb.sel{outline:2px solid var(--acc,#4c9aff)!important;outline-offset:2px!important}
+html body #stage #qeLayer .qe-fb.editing{outline:2px solid var(--acc,#4c9aff)!important;outline-offset:2px!important;background:rgba(0,0,0,.06)!important}
+html body #stage #qeLayer .qe-fb.fbimg{outline:none!important}
+html body #stage #qeLayer .qe-fb img{width:100%!important;height:100%!important;object-fit:contain!important;display:block!important}
+html body #stage #qeLayer .qe-empty{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;color:#fff!important;font-size:14px!important;opacity:.85!important}
+html body #stage #qeLayer .qeb-imgmiss{color:#fff!important;font-size:13px!important}
+
+
+/* 2026-12-28 视频播放条紧凑一行：智能音量避让+状态不再单独占第二行（用户要求“紧凑点，一行”） */
+.float .media-bar{flex-wrap:nowrap!important;column-gap:5px!important;row-gap:0!important;padding:5px 8px!important}
+.float .media-bar b{max-width:96px;font-size:12px}
+.float .media-bar button{padding:3px 6px!important}
+.float .media-bar #mbSeek{min-width:36px;flex:1 1 60px}
+.float .media-bar #mbVol{flex:0 0 50px!important;min-width:44px!important}
+.float .media-bar #mbPlay,.float .media-bar #mbStop{flex:0 0 auto;padding:3px 6px!important}
+.float .media-bar .mb-duckrow{flex:0 0 auto!important;order:0!important;gap:4px!important;min-width:0;display:flex;align-items:center}
+.float .media-bar #mbDuck{flex:0 0 auto;font-size:10.5px!important;padding:3px 5px!important;white-space:nowrap}
+.float .media-bar #mbDuckState{max-width:92px;font-size:10.5px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ===== 顶栏工具按钮统一标准（2026-12-28）：12 个工具钮一律 60×56、图标盒 24×24（图形已按 19.2 光学盒归一 viewBox）、
+   标签 12.5px / 固定行高 16px、图标↔文字 2px、按钮间距统一 4px（去掉原先 -8/-6 负边距造成的粘连） ===== */
+html body .app header{gap:4px!important}
+html body .app header > button.tool,
+html body .home header > button.tool{
+  width:60px!important;min-width:60px!important;max-width:60px!important;flex:0 0 60px!important;
+  height:56px!important;min-height:56px!important;padding:0!important;box-sizing:border-box!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:2px!important;border-radius:6px!important;line-height:1!important;overflow:visible!important;
+}
+html body .app header > button.tool:not(#tNotice),
+html body .app header > button.tool#tNotice{margin:0!important}
+html body .app header > button.tool > i,
+html body .home header > button.tool > i{
+  display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 24px!important;
+  width:24px!important;height:24px!important;min-width:24px!important;margin:0!important;padding:0!important;
+  font-size:24px!important;line-height:24px!important;font-style:normal!important;
+}
+html body .app header > button.tool > i > svg,
+html body .home header > button.tool > i > svg,
+html body .app header > button.tool#tNotice > i > svg{
+  width:24px!important;height:24px!important;min-width:24px!important;max-width:24px!important;display:block!important;flex:0 0 24px!important;
+}
+html body .app header > button.tool > span,
+html body .home header > button.tool > span{
+  display:block!important;height:16px!important;min-height:16px!important;max-height:16px!important;
+  font-size:12.5px!important;line-height:16px!important;margin:0!important;padding:0!important;
+  letter-spacing:0!important;white-space:nowrap!important;text-align:center!important;
+}
+
+/* 2026-12-28 品牌后缀版本号 v1.1（首页与主界面顶栏一致） */
+html body .brand .ver{font-size:.62em!important;font-weight:400!important;color:var(--muted,#888)!important;margin-left:4px!important;letter-spacing:0!important}
+
+/* ===== 2026-12-28 编辑场次 5 倍大窗 + 内置封面图库列表（「选择下面的封面图片」：一排 10 张 · 可视 5 排，45 张全部同屏） ===== */
+#hDlg .hdbox.hd-edit{
+  width:min(1560px,96vw);max-width:none;height:auto;max-height:94vh;
+  padding:0;overflow:hidden;display:flex;flex-direction:column;border-radius:14px;box-shadow:0 24px 70px rgba(15,23,42,.28);
+}
+.hde-head{display:flex;align-items:center;gap:10px;flex:0 0 auto;padding:14px 22px;border-bottom:1px solid var(--line);background:var(--card)}
+.hde-head b{font-size:18px;font-weight:700;line-height:24px;color:var(--ink)}
+.hde-head .hde-close{margin-left:auto;width:32px;height:32px;padding:0;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink2);font-size:15px;line-height:30px;cursor:pointer}
+.hde-head .hde-close:hover{background:var(--hover)}
+.hde-top{display:flex;align-items:flex-start;gap:18px;flex:0 0 auto;padding:16px 22px 8px}
+.hde-prev{flex:0 0 256px;width:256px;height:144px;border-radius:10px;border:1px solid var(--line);overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--hover);color:var(--ink2);font-size:30px;font-weight:700}
+.hde-prev img{width:100%;height:100%;object-fit:cover;display:block}
+.hde-fields{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px}
+.hde-label{font-size:13px;line-height:18px;color:var(--muted);font-weight:600}
+#hDlg .hde-fields input{margin:0!important;height:40px;box-sizing:border-box;border:1px solid var(--line);background:var(--card2);border-radius:8px;padding:8px 12px;font-size:14px;line-height:22px;color:var(--ink);font-family:inherit;outline:none}
+#hDlg .hde-fields input:focus{border-color:var(--acc)}
+.hde-acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hde-acts button{height:32px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);font-size:13px;font-family:inherit;cursor:pointer}
+.hde-acts button:hover:not(:disabled){background:var(--hover)}
+.hde-acts button:disabled{opacity:.45;cursor:default}
+.hde-acts small{font-size:12px;line-height:18px;color:var(--muted)}
+.hde-lib{flex:0 0 auto;padding:6px 22px 0}
+.hde-lib-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:34px;margin-bottom:8px}
+.hde-lib-head b{font-size:15px;font-weight:700;line-height:20px;color:var(--ink);white-space:nowrap}
+.cpick-cats{display:flex;gap:6px;margin-left:4px;flex-wrap:wrap}
+.cpick-cat{height:28px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink2);font-size:12.5px;line-height:26px;cursor:pointer;white-space:nowrap}
+.cpick-cat.on{background:var(--acc-bg);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.hde-lib-head .sp{flex:1 1 auto}
+.hde-lib-count{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.cpick-local{height:32px;padding:0 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc-bg);color:var(--acc-ink);font-size:13px;line-height:30px;font-weight:600;cursor:pointer;white-space:nowrap}
+.cpick-local:hover{filter:brightness(.97)}
+.cpick-empty{padding:60px 0;text-align:center;color:var(--muted);font-size:14px}
+/* 可视 5 排：45 张全部同屏（一排 10 张）；高度按 10 列缩略图行高精确计算（宽 16:9 图 + 11px 标题 + 8px 行距），更多图片才在列表内滚动 */
+.hde-lib-body{height:calc((min(1560px,96vw) - 134px) / 3.5556 + 174px);min-height:180px;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;border:1px solid var(--line);border-radius:10px;background:var(--card2);padding:8px}
+.hde-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;align-content:start}
+.hde-item{position:relative;display:flex;flex-direction:column;min-width:0;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer;overflow:hidden;text-align:left;box-sizing:border-box;font-family:inherit}
+.hde-item:hover{border-color:var(--acc);box-shadow:0 4px 12px rgba(10,132,255,.16)}
+.hde-item.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.hde-item img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--card2)}
+.hde-item span{display:block;padding:3px 5px;font-size:11px;line-height:16px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hde-check{position:absolute;right:4px;top:4px;width:18px;height:18px;border-radius:999px;background:var(--acc);color:#fff;font-style:normal;font-size:11px;line-height:18px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.hde-foot{display:flex;align-items:center;gap:10px;flex:0 0 auto;padding:10px 22px 14px}
+.hde-foot-tip{font-size:12px;line-height:16px;color:var(--muted)}
+.hde-foot .sp{flex:1 1 auto}
+.hde-foot .hdbtns{display:flex;gap:8px;justify-content:flex-end}
+.hde-foot .hdbtns button{min-width:72px;height:34px;padding:0 16px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit}
+.hde-foot .hdbtns button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.hde-foot .hdbtns button:hover{filter:brightness(.97)}
+@media (max-width:1000px){
+  .hde-prev{flex-basis:190px;width:190px;height:107px}
+  .hde-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .hde-lib-body{height:auto;max-height:42vh}
+}
+
+/* 2026-12-28 首页顶栏按钮文字大小/颜色统一：＋ 新建场次 与 转移/管理/收件箱/互联 完全一致（宽屏 18.75px / 窄屏 14.5px，字重 400、颜色 #111、内边距同步） */
+html body .home header > button#hNew{font-size:18.75px!important;font-weight:400!important;color:#111!important;padding:0 15px!important}
+@media (max-width:1500px){html body .home header > button#hNew{font-size:14.5px!important;padding:0 10px!important}}
+
+/* ===== 2026-12-28 小屏适配（13.3 寸 1366×768 / 1280×720 等）：编辑场次大窗仍是一排 10 张 × 可视 5 行（45 张全部同屏，不裁切） ===== */
+@media (max-width:1340px), (max-height:920px){
+  #hDlg .hdbox.hd-edit{max-height:97vh}
+  .hde-head{padding:6px 14px}
+  .hde-head b{font-size:16px;line-height:20px}
+  .hde-head .hde-close{width:26px;height:26px;line-height:24px;font-size:13px;border-radius:7px}
+  .hde-top{gap:12px;padding:7px 14px 4px}
+  .hde-prev{flex:0 0 148px;width:148px;height:83px;border-radius:8px;font-size:22px}
+  .hde-fields{gap:4px}
+  .hde-label{font-size:12px;line-height:16px}
+  #hDlg .hde-fields input{height:32px;padding:4px 10px;font-size:13px;line-height:22px;border-radius:7px}
+  .hde-acts{gap:8px}
+  .hde-acts button{height:26px;padding:0 10px;font-size:12px;border-radius:7px}
+  .hde-acts small{font-size:11.5px;line-height:16px}
+  .hde-lib{padding:2px 14px 0}
+  .hde-lib-head{min-height:26px;margin-bottom:4px;gap:8px;flex-wrap:nowrap}
+  .hde-lib-head b{font-size:13.5px;line-height:18px}
+  .cpick-cats{gap:4px;margin-left:2px;flex-wrap:nowrap}
+  .cpick-cat{height:24px;padding:0 9px;font-size:11.5px;line-height:22px}
+  .hde-lib-count{font-size:11.5px}
+  .cpick-local{height:26px;padding:0 10px;font-size:12px;line-height:24px;border-radius:7px}
+  /* 紧凑档 5 排高度：10 列、gap6、标题 10.5/13px、行高精确按宽度算，45 张全部同屏 */
+  .hde-lib-body{height:calc((min(1560px,96vw) - 100px) / 3.5556 + 127px);min-height:150px;padding:6px;border-radius:8px}
+  .hde-grid{gap:6px}
+  .hde-item span{padding:1px 4px;font-size:10.5px;line-height:13px}
+  .hde-check{width:16px;height:16px;line-height:16px;font-size:10px;right:3px;top:3px}
+  .hde-foot{padding:5px 14px 6px;gap:8px}
+  .hde-foot-tip{font-size:11.5px;line-height:15px}
+  .hde-foot .hdbtns button{min-width:64px;height:28px;padding:0 12px;font-size:12.5px;border-radius:7px}
+}
+@media (max-height:700px) and (min-width:1341px){
+  /* 极矮宽屏兜底：对话框内图库允许滚动，绝不把底部按钮挤出屏幕 */
+  #hDlg .hdbox.hd-edit{max-height:96vh}
+  .hde-lib-body{overflow-y:auto}
+}
+
+/* ===== 2026-12-28 小屏适配（13.3 寸 / 1366×768 / 1280×720）：编辑页顶栏 12 个工具钮统一收到 48×50（图标 20、文字 11.5/15），仍在窗口内 ===== */
+@media (max-width:1400px){
+  html body .app header{height:72px!important;flex:0 0 72px!important;gap:3px!important;padding:0 6px 0 8px!important}
+  body.docked .app header{padding-right:6px!important}
+  html body .app header > button.tool{
+    width:48px!important;min-width:48px!important;max-width:48px!important;flex:0 0 48px!important;
+    height:50px!important;min-height:50px!important;
+  }
+  html body .app header > button.tool > i{
+    flex:0 0 20px!important;width:20px!important;height:20px!important;min-width:20px!important;
+    font-size:20px!important;line-height:20px!important;
+  }
+  html body .app header > button.tool > i > svg,
+  html body .app header > button.tool#tNotice > i > svg{
+    width:20px!important;height:20px!important;min-width:20px!important;max-width:20px!important;flex:0 0 20px!important;
+  }
+  html body .app header > button.tool > span{
+    height:15px!important;min-height:15px!important;max-height:15px!important;
+    font-size:11.5px!important;line-height:15px!important;
+  }
+}
+/* 最小窗口 1100 宽：顶栏再统一收紧一档（全部 12 个工具钮仍同一尺寸），窗口按钮/外观/投影都不裁切 */
+@media (max-width:1240px){
+  html body .app header{height:68px!important;flex:0 0 68px!important;gap:2px!important;padding:0 4px 0 6px!important}
+  html body .app header #backHome{height:28px!important;min-height:28px!important;padding:0 6px!important;font-size:13px!important}
+  html body .app header .logo{width:17px!important;height:17px!important;margin-right:1px!important}
+  html body .app header #saveBtn,
+  html body .app header #transferBtn{height:30px!important;min-height:30px!important;padding:0 7px!important;font-size:13px!important}
+  html body .app header #saveBtn .sav-caret{font-size:9px!important;margin-left:2px!important}
+  html body .app header > button.tool{
+    width:40px!important;min-width:40px!important;max-width:40px!important;flex:0 0 40px!important;
+    height:46px!important;min-height:46px!important;gap:1px!important;
+  }
+  html body .app header > button.tool > i{
+    flex:0 0 17px!important;width:17px!important;height:17px!important;min-width:17px!important;
+    font-size:17px!important;line-height:17px!important;
+  }
+  html body .app header > button.tool > i > svg,
+  html body .app header > button.tool#tNotice > i > svg{
+    width:17px!important;height:17px!important;min-width:17px!important;max-width:17px!important;flex:0 0 17px!important;
+  }
+  html body .app header > button.tool > span{
+    height:13px!important;min-height:13px!important;max-height:13px!important;
+    font-size:10px!important;line-height:13px!important;
+  }
+  html body .app header #projBtn{
+    height:30px!important;min-height:30px!important;padding:0 7px!important;font-size:13px!important;border-radius:7px!important;
+  }
+  html body .app header #setBtn{font-size:13px!important;padding:4px 5px!important}
+  html body .app header #themeBtn.thpill{height:28px!important;padding:0 5px 0 4px!important;gap:3px!important;font-size:11px!important}
+  html body .app header #themeBtn .thp-ic,
+  html body .app header #themeBtn .thp-ic svg{width:13px!important;height:13px!important}
+  html body .app header #themeBtn .thp-dot{width:6px!important;height:6px!important;flex-basis:6px!important}
+  html body .app header #themeBtn .thp-txt{font-size:11px!important}
+  html body .app header #themeBtn .thp-chev svg{width:9px!important;height:9px!important}
+  html body .app header .wctl{gap:1px!important;margin-left:2px!important}
+  html body .app header .wctl button{width:27px!important;height:28px!important;font-size:14px!important}
+}
+/* 首页也做最小窗口 1100 宽兜底：所有按钮/搜索框/窗口按钮不裁切 */
+@media (max-width:1160px){
+  html body .home header{gap:4px!important;padding:0 8px 0 10px!important}
+  html body .home header .logo{width:28px!important;height:28px!important;margin-right:4px!important;border-radius:7px!important}
+  html body .home header .brand{font-size:19px!important;margin-right:4px!important}
+  html body .home header .hq{height:34px!important;padding:0 6px!important;gap:4px!important}
+  html body .home header .hq input{font-size:13px!important;width:min(160px,16vw)!important}
+  html body .home header .hq i{font-size:13px!important}
+  html body .home header button{height:34px!important;padding:0 7px!important;font-size:13px!important}
+  html body .home header > button#hNew{font-size:13px!important;padding:0 7px!important}
+  html body .home header #hSet,
+  html body .home header #hTheme{font-size:14px!important;padding:0 6px!important;height:34px!important}
+  html body .home header .wctl{gap:2px!important;margin-left:2px!important}
+  html body .home header .wctl button{width:32px!important;height:34px!important;font-size:14px!important}
+}
+
+/* 舞台预览视频 logo 角标：视频节目/背景视频画面右上角常驻小标，提示可看下方控制条 */
+.stage .stage-vid{
+  position:absolute;right:8px;top:8px;z-index:7;
+  display:inline-flex;align-items:center;gap:4px;
+  height:20px;padding:0 8px 0 5px;border-radius:999px;
+  background:rgba(15,23,42,.62);color:#fff;
+  font-size:11px;font-weight:600;line-height:1;
+  pointer-events:none;user-select:none;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+}
+.stage .stage-vid svg{width:14px;height:14px;display:block;color:#4f8ef7}
+
+/* 大编辑台位置行：窄屏（13.3 寸 1366 以下到 1100 最小窗）收紧预设/退出按钮并继续缩短位置滑杆，保证整行不溢出 */
+@media (max-width:1280px){
+  #edeskBlockSlot .feditbar .fbar-row.fpos{gap:5px}
+  #edeskBlockSlot .feditbar .fbar-row.fpos input[type=range]{flex:0 1 120px!important;width:120px!important;max-width:120px!important;min-width:70px!important}
+  #edeskBlockSlot .fpos-extra{gap:4px}
+  #edeskBlockSlot .fpos-extra>#shPresets{gap:3px!important}
+  #edeskBlockSlot .fpos-extra>#shPresets .lbl{font-size:11px}
+  #edeskBlockSlot .fpos-extra .shp{min-width:44px!important;padding:1px 2px!important}
+  #edeskBlockSlot .fpos-extra .shp em{font-size:9px!important}
+  #edeskBlockSlot .fpos-extra .edesk-exit-inline{padding:0 7px!important;font-size:12px!important}
+}
+/* 位置行右侧「保存退出 / 不保存退出 / 预设」组从最右边往左挪到箭头旁（28px + 行距），仅极窄时收紧箭头/对齐按钮避免溢出 */
+@media (max-width:1180px){
+  #edeskBlockSlot .fpos-extra{margin-left:0}
+  #edeskBlockSlot .fpos .posdirs{gap:2px}
+  #edeskBlockSlot .fpos .posdir{min-width:20px!important;padding:0 1px!important;font-size:12px!important}
+  #edeskBlockSlot .fpos>button{padding:4px 6px!important;font-size:12px!important}
+}

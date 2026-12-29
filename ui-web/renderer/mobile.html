@@ -1,0 +1,2114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0e14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="聚会总控">
+<link rel="manifest" id="pwaManifest" href="/mobile.webmanifest">
+<link rel="apple-touch-icon" href="/mobile-icon-192.png">
+<link rel="icon" type="image/png" href="/mobile-icon-192.png">
+<title>聚会总控 · 手机</title>
+<style>
+:root{
+  --bg:#0b0e14;--card:#121722;--line:#252c3a;--text:#edf0f7;--muted:#8e98ab;
+  --gold:#e8b96a;--green:#62d6a4;--blue:#73a9ff;--red:#ff8b7a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+body{padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
+header h1{font-size:17px;margin:0;letter-spacing:.08em;font-weight:600}
+#conn{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}
+#conn i{width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block}
+#conn.on i{background:var(--green)}
+#conn.on{color:var(--green)}
+.hero{margin:18px 0 14px;padding:18px;border:1px solid var(--line);background:linear-gradient(145deg,#151c28,#0f141d);border-radius:16px}
+.hero .eyebrow{font-size:10px;letter-spacing:.18em;color:var(--gold);text-transform:uppercase}
+.hero .name{font-size:23px;font-weight:700;margin:8px 0 4px;line-height:1.3}
+.hero .page{font-size:12px;color:var(--muted)}
+.hero .text{font-size:19px;line-height:1.65;margin:16px 0 0;white-space:pre-wrap;min-height:3em}
+.hero .next{font-size:12px;color:var(--muted);margin-top:14px;border-top:1px dashed var(--line);padding-top:10px;white-space:pre-wrap;max-height:4.8em;overflow:hidden}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 10px}
+.actions3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}
+.actions3 button{padding:9px 8px;font-size:12px}
+.noticeCard{margin:0 0 16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0f141d}
+.noticeCard label{margin:0 0 6px}
+.noticeCard .noticeRow{display:flex;gap:8px}
+.noticeCard .noticeRow input{flex:1}
+.noticeCard .noticeRow button{padding:9px 10px;font-size:12px;white-space:nowrap}
+.mediaCard{display:none;margin:0 0 16px;padding:13px;border:1px solid #34445c;border-radius:12px;background:#101827}
+.mediaCard.on{display:block}
+.mediaCard .mediaHead{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin-bottom:10px}
+.mediaCard .mediaBtns{display:flex;gap:8px;margin-bottom:8px}
+.mediaCard .mediaBtns button{flex:1;padding:9px 8px;font-size:12px}
+.mediaCard input[type=range]{width:100%;accent-color:var(--gold);padding:0;margin:8px 0}
+.volRow{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--muted);margin-top:8px}
+.volRow input{flex:1;margin:0}
+.volRow span{width:36px;text-align:right}
+button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:12px 10px;font:inherit;font-size:13px;cursor:pointer}
+button:active{transform:scale(.98)}
+button.primary{background:linear-gradient(180deg,#2c3a52,#1b2637);border-color:#3d5070;color:#fff}
+button.gold{background:linear-gradient(180deg,#3b2e1b,#2a2114);border-color:#6d5730;color:var(--gold)}
+button:disabled{opacity:.42;cursor:not-allowed}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;font-size:12px;color:var(--muted);letter-spacing:.08em}
+#list{display:flex;flex-direction:column;gap:6px}
+.item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.item.current{border-color:#6d5730;background:#1b1a15}
+.item .idx{width:24px;color:var(--muted);font-size:11px;text-align:right}
+.item .body{flex:1;min-width:0}
+.item .nm{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .sub{font-size:11px;color:var(--muted);margin-top:2px}
+.item .lock{font-size:10px;color:var(--red);white-space:nowrap}
+#editor{display:none;margin-top:18px;padding:16px;border:1px solid #6d5730;border-radius:14px;background:#14150f}
+#editor.on{display:block}
+#editor .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#editor h2{font-size:15px;margin:0;color:var(--gold)}
+label{display:block;font-size:11px;color:var(--muted);margin:10px 0 5px}
+input,textarea,select{width:100%;background:#0b0e14;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-size:14px}
+textarea{min-height:140px;line-height:1.6;resize:vertical}
+.editor-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.editor-actions2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.quickBtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0 12px}
+.quickBtns button{padding:10px 8px;font-size:12px}
+#addTextPanel{display:none;margin:8px 0 14px;border-color:#34445c;background:#101827}
+#addTextPanel.on{display:block}
+#addMusicWrap{margin:9px 0}
+#addMusicWrap select{padding:9px;font-size:12px}
+.hint{font-size:11px;color:var(--muted);line-height:1.6;margin-top:10px}
+.auditList{display:flex;flex-direction:column;gap:5px;margin:0 0 16px}
+.auditRow{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#10151f;font-size:11px;color:var(--muted)}
+.auditRow b{color:var(--text);font-weight:500}
+#refreshAudit{padding:6px 9px;width:auto;font-size:11px}
+.addCard{margin:8px 0 4px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0f141d}
+.addCard input[type=file]{padding:8px;font-size:12px}
+.addCard .fileRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.addCard .fileRow input[type=file]{flex:1;min-width:200px}
+.addCard .fileRow button{padding:8px 10px;font-size:12px;white-space:nowrap}
+.progressWrap{display:none;height:7px;background:#1b2637;border-radius:4px;overflow:hidden;margin-top:10px}
+.progressWrap.on{display:block}
+#progressBar{height:100%;width:0;background:linear-gradient(90deg,#a87938,#e8b96a);transition:width .15s}
+.progressText{font-size:11px;color:var(--muted);margin-top:7px;display:none}
+.progressText.on{display:block}
+.roleBar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:11px;color:var(--muted)}
+#roleTag{padding:3px 9px;border:1px solid #6d5730;border-radius:999px;color:var(--gold);background:#1b1a15;white-space:nowrap}
+#appendHint{display:none;color:var(--blue)}
+#phoneChatBtn,#alertToggle{padding:5px 9px;font-size:10.5px;border-radius:999px;border:1px solid #6d5730;background:#1b1a15;color:var(--gold);white-space:nowrap}
+#phoneChatBtn{margin-left:auto}
+#phoneChatBtn.dot{color:#ffe6b7;border-color:rgba(232,185,106,.75)}
+#alertToggle{margin-left:0}
+#alertToggle.off{color:var(--muted);border-color:var(--line);background:var(--card)}
+#inboxProgressWrap{display:none;height:7px;background:#1b2637;border-radius:4px;overflow:hidden;margin-top:10px}
+#inboxProgressWrap.on{display:block}
+#inboxProgressBar{height:100%;width:0;background:linear-gradient(90deg,#a87938,#e8b96a);transition:width .15s}
+#inboxProgressText{font-size:11px;color:var(--muted);margin-top:7px;display:none}
+#inboxProgressText.on{display:block}
+#inboxCard{border-color:#34445c;background:#101827}
+#inboxCard textarea{min-height:90px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1d2635;border:1px solid #3d5070;color:#fff;padding:10px 14px;border-radius:10px;font-size:12px;max-width:90vw;display:none;z-index:40}
+/* ── 二维码专用入口：只翻页 / PPT / 上传 / 节目单（纯展示）── */
+.modePane{display:none;animation:modeIn .18s ease}
+@keyframes modeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+body[data-mode="page"] > *:not(header):not(.roleBar):not(#phoneNotice):not(#pageMode):not(.toast),
+body[data-mode="pptInbox"] > *:not(header):not(.roleBar):not(#phoneNotice):not(#pptInboxMode):not(.toast),
+body[data-mode="pptPlay"] > *:not(header):not(.roleBar):not(#phoneNotice):not(#pptPlayMode):not(.toast),
+body[data-mode="upload"] > *:not(header):not(.roleBar):not(#phoneNotice):not(#uploadMode):not(.toast),
+body[data-mode="program"] > *:not(header):not(.roleBar):not(#phoneNotice):not(#programMode):not(.toast):not(#phoneChatPanel){display:none!important}
+body[data-mode="page"] #pageMode,
+body[data-mode="pptInbox"] #pptInboxMode,
+body[data-mode="pptPlay"] #pptPlayMode,
+body[data-mode="upload"] #uploadMode,
+body[data-mode="program"] #programMode{display:block}
+/* 专用页顶部 roleBar 已经标了角色，隐藏页内重复的小标签，节省手机屏幕空间 */
+body[data-mode="page"] .modeBadge,
+body[data-mode="pptInbox"] .modeBadge,
+body[data-mode="pptPlay"] .modeBadge,
+body[data-mode="upload"] .modeBadge{display:none!important}
+/* 电脑端发到扫码手机的提醒 */
+.phoneNotice{display:none;position:sticky;top:10px;z-index:30;margin:12px 0 4px;padding:12px;border:1px solid rgba(232,185,106,.55);border-radius:14px;background:linear-gradient(135deg,#3a2b16 0%,#1b2232 100%);box-shadow:0 10px 30px rgba(0,0,0,.4);align-items:flex-start;gap:10px}
+.phoneNotice.on{display:flex}
+.phoneNotice .pnIco{font-size:18px;line-height:1.2}
+.phoneNotice .pnBody{flex:1;min-width:0}
+.phoneNotice .pnTitle{font-size:10.5px;letter-spacing:.14em;color:var(--gold);margin-bottom:4px}
+.phoneNotice #phoneNoticeText{font-size:14px;line-height:1.55;word-break:break-word}
+.phoneNotice .pnBtns{flex:none;display:flex;flex-direction:column;gap:6px}
+.phoneNotice button{flex:none;padding:6px 9px;font-size:11px;border-radius:8px;background:rgba(255,255,255,.07)}
+.phoneNotice #phoneNoticeReply{background:rgba(232,185,106,.18);border-color:rgba(232,185,106,.45);color:var(--gold)}
+/* 电脑 ↔ 手机双向消息面板 */
+.chatPanel{display:none;position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.58);align-items:flex-end;justify-content:center;padding:12px}
+.chatPanel.on{display:flex}
+.chatSheet{width:100%;max-width:560px;max-height:82vh;display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid rgba(232,185,106,.4);border-radius:18px;background:linear-gradient(160deg,#172131,#0e141f);box-shadow:0 -8px 32px rgba(0,0,0,.5)}
+.chatHead{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--gold)}
+.chatHead button{padding:5px 10px;font-size:11px}
+.chatList{flex:1;min-height:130px;max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
+.chatMsg{max-width:86%;padding:8px 11px;border-radius:12px;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.chatMsg.pc{align-self:flex-start;background:rgba(115,169,255,.13);border:1px solid rgba(115,169,255,.3)}
+.chatMsg.phone{align-self:flex-end;background:rgba(232,185,106,.15);border:1px solid rgba(232,185,106,.4);color:#ffe6b7}
+.chatMsg .cmMeta{font-size:10px;color:var(--muted);margin-bottom:2px}
+.chatEmpty{color:var(--muted);font-size:12px;text-align:center;padding:22px 8px}
+.chatInputRow{display:flex;gap:8px}
+.chatInputRow input{flex:1;min-width:0}
+.chatInputRow button{flex:none;padding:10px 14px}
+/* 模式页通用 */
+.modeBadge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border:1px solid rgba(232,185,106,.4);border-radius:999px;color:var(--gold);background:rgba(232,185,106,.08);font-size:11px;letter-spacing:.12em}
+.modeHead{margin:4px 0 16px}
+.modeHead h2{margin:12px 0 6px;font-size:21px;line-height:1.35}
+.modeHead p{margin:0;font-size:12.5px;line-height:1.7;color:var(--muted)}
+.modeStatus{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:13px;color:var(--text);line-height:1.55}
+.modeStatus b{color:var(--gold)}
+.modeStatus.ppt-on{border-color:rgba(232,185,106,.55);background:linear-gradient(140deg,rgba(232,185,106,.16),rgba(232,185,106,.04));color:#ffe6b7}
+.modeStatus .pptSub{margin-top:6px;font-size:12px;color:#c9b48a}
+.pptPriorityHint{display:none;margin:16px 0 0;padding:12px 14px;border:1px solid rgba(232,185,106,.5);border-radius:12px;background:linear-gradient(140deg,rgba(232,185,106,.16),rgba(232,185,106,.04));color:#ffe6b7;font-size:13px;line-height:1.55;text-align:center}
+.pptPriorityHint b{color:#ffd38a}
+.uploadBox{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(155deg,#141c2a,#0f141d)}
+.uploadBox input[type=file]{padding:12px 10px;font-size:13px;background:#0b1018;border-style:dashed}
+.uploadBox .bigAction{width:100%;margin-top:12px;padding:16px 12px;font-size:16px;font-weight:700;border-radius:14px}
+.liveBox{margin-top:14px}
+.bigFlip{display:flex;flex-direction:column;gap:16px;margin:18px 0 14px}
+.fullFlip{display:flex;flex-direction:column;gap:20px;margin:26px 0 10px;padding-top:18px;border-top:1px dashed var(--line)}
+.fullFlip .flipBtn{min-height:300px;border-radius:30px;padding:28px 14px;gap:14px}
+.fullFlip .flipBtn .flipArrow{font-size:88px}
+.fullFlip .flipBtn .flipLabel{font-size:44px;letter-spacing:.18em}
+.fullFlip .flipBtn .flipSub{font-size:22px}
+.flipBtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:clamp(150px,27vh,230px);padding:18px 14px;border-radius:24px;border:1px solid rgba(255,255,255,.16);font:inherit;color:#fff;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .08s ease,filter .12s ease}
+.flipBtn:active{transform:scale(.975);filter:brightness(1.08)}
+.flipBtn .flipArrow{font-size:62px;line-height:1;font-weight:300;letter-spacing:0}
+.flipBtn .flipLabel{font-size:26px;font-weight:700;letter-spacing:.16em}
+.flipBtn .flipSub{font-size:12px;opacity:.72;letter-spacing:.08em}
+.flipBtn.flipUp{background:linear-gradient(150deg,#263a5c 0%,#18263d 70%,#121c2e 100%);border-color:rgba(115,169,255,.42)}
+.flipBtn.flipDown{background:linear-gradient(150deg,#6a4a1c 0%,#3d2d16 62%,#2a2014 100%);border-color:rgba(232,185,106,.5);color:#ffe6b7}
+.flipBtn:disabled{opacity:.55}
+.pptFlipInline .flipBtn{min-height:112px;border-radius:18px;padding:12px 10px}
+.pptFlipInline .flipArrow{font-size:38px}
+.pptFlipInline .flipLabel{font-size:18px}
+.pptFlipInline .flipSub{display:none}
+.flipEnd{width:100%;margin-top:2px;padding:11px 12px;border-color:rgba(255,139,122,.35);color:#ffb6aa;background:rgba(255,139,122,.07);font-size:12.5px;border-radius:12px}
+/* 节目单纯展示 */
+.programPane{position:relative;z-index:0;overflow:hidden;min-height:100vh;padding-top:2px;background:var(--prog-base,#0b1220)}
+.programBg{position:absolute;inset:0;z-index:-2;background-position:center;background-size:cover;background-repeat:no-repeat;pointer-events:none;transition:opacity .35s ease}
+.programShade{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(7,11,19,.34),rgba(5,8,14,.6))}
+.programHero{position:relative;overflow:hidden;margin:10px 0 16px;padding:24px 20px 20px;border-radius:22px;border:1px solid rgba(232,185,106,.35);background:radial-gradient(120% 140% at 0% 0%,rgba(232,185,106,.22),transparent 55%),linear-gradient(150deg,rgba(29,38,56,.86) 0%,rgba(18,24,36,.86) 65%,rgba(13,18,27,.88) 100%);box-shadow:0 16px 40px rgba(0,0,0,.32);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.programHero:after{content:"✦";position:absolute;right:18px;top:14px;font-size:42px;color:rgba(232,185,106,.16);line-height:1}
+.programEyebrow{font-size:10px;letter-spacing:.26em;color:var(--gold);text-transform:uppercase}
+.programHero h2{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;margin:10px 0 8px;font-size:27px;line-height:1.35;letter-spacing:.04em;color:#fff8e9}
+.programMeta{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.programMeta span{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);font-size:11px;color:#d7c9ae}
+.programList{display:flex;flex-direction:column;gap:10px}
+.progCard{position:relative;display:flex;gap:13px;align-items:flex-start;padding:14px 14px 14px 13px;border-radius:16px;border:1px solid rgba(255,255,255,.075);background:linear-gradient(140deg,rgba(18,24,36,.72),rgba(13,18,28,.62));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(0,0,0,.16);overflow:hidden}
+.progCard:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:rgba(255,255,255,.08)}
+.progCard.current{border-color:rgba(232,185,106,.46);background:linear-gradient(140deg,rgba(232,185,106,.13),rgba(232,185,106,.035));box-shadow:0 10px 28px rgba(0,0,0,.22)}
+.progCard.current:before{background:linear-gradient(180deg,#ffe1a3,#b98536)}
+.progNo{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:Georgia,"Times New Roman",serif;font-size:14px;font-weight:700;color:#d8c092;background:rgba(232,185,106,.10);border:1px solid rgba(232,185,106,.28)}
+.progCard.current .progNo{color:#241a0b;background:linear-gradient(150deg,#f0c982,#bd8737);border-color:transparent}
+.progBody{flex:1;min-width:0}
+.progTop{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.progName{font-size:16px;font-weight:650;line-height:1.4;color:#f2f4f9;word-break:break-word}
+.progType{flex:none;padding:2px 7px;border-radius:6px;font-size:10px;letter-spacing:.04em;border:1px solid transparent}
+.progType.t-song{color:#f5cd86;background:rgba(232,185,106,.13);border-color:rgba(232,185,106,.25)}
+.progType.t-bible{color:#8be6bb;background:rgba(98,214,164,.11);border-color:rgba(98,214,164,.22)}
+.progType.t-poem{color:#a9c9ff;background:rgba(115,169,255,.12);border-color:rgba(115,169,255,.24)}
+.progType.t-audio,.progType.t-video{color:#ffbf9a;background:rgba(255,139,122,.11);border-color:rgba(255,139,122,.22)}
+.progType.t-text{color:#d3c2ff;background:rgba(165,138,255,.12);border-color:rgba(165,138,255,.22)}
+.progType.t-ppt{color:#ffb0b0;background:rgba(255,120,120,.12);border-color:rgba(255,120,120,.25)}
+.progNow{flex:none;padding:2px 7px;border-radius:999px;font-size:10px;color:#2a1e0a;background:linear-gradient(150deg,#f3d08e,#cf9b49);font-weight:700}
+.progSub{margin-top:5px;font-size:11.5px;color:#9aa5b8;line-height:1.5;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.progCount{flex:none;font-size:10.5px;color:#8d97aa;padding-top:4px;white-space:nowrap}
+.programEmpty{margin:18px 0;padding:26px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px}
+.programFoot{margin:18px 0 4px;text-align:center;font-size:10px;letter-spacing:.16em;color:#657085}
+@media (max-width:420px){.hero .name{font-size:20px}.hero .text{font-size:17px}.actions{grid-template-columns:1fr 1fr}.actions button:last-child{grid-column:1/-1}.programHero{padding:20px 16px 17px}.programHero h2{font-size:23px}.flipBtn .flipArrow{font-size:54px}.flipBtn .flipLabel{font-size:23px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>聚会总控 · 手机</h1>
+  <span id="conn"><i></i><span id="connText">连接中</span></span>
+</header>
+<div class="roleBar"><span id="roleTag">—</span><span id="appendHint">同步版：新增内容一律排到节目单末尾</span><button id="phoneChatBtn" type="button" title="电脑和手机的双向消息">💬 消息</button><button id="alertToggle" type="button" aria-pressed="true" title="电脑发来消息时响铃并震动">🔔 提醒音/震动：开</button></div>
+
+<div id="phoneNotice" class="phoneNotice" role="alert">
+  <span class="pnIco">🔔</span>
+  <div class="pnBody"><div class="pnTitle">电脑提醒</div><div id="phoneNoticeText"></div></div>
+  <div class="pnBtns">
+    <button id="phoneNoticeReply" type="button">回复</button>
+    <button id="phoneNoticeSound" type="button">响铃</button>
+    <button id="phoneNoticeClose" type="button">知道了</button>
+  </div>
+</div>
+
+<div id="phoneChatPanel" class="chatPanel" role="dialog" aria-modal="true" aria-label="电脑手机消息">
+  <div class="chatSheet">
+    <div class="chatHead"><b>💬 电脑 ↔ 手机</b><button id="phoneChatClose" type="button">关闭</button></div>
+    <div id="phoneChatList" class="chatList"></div>
+    <div class="chatInputRow">
+      <input id="phoneChatInput" maxlength="200" placeholder="回复电脑…" autocomplete="off">
+      <button id="phoneChatSend" type="button" class="gold">发送</button>
+    </div>
+    <div class="hint">电脑发来的消息会显示在这里；回复会实时出现在电脑端「互联」窗口。</div>
+  </div>
+</div>
+
+<!-- 只翻页：两个上下大按钮 -->
+<section id="pageMode" class="modePane">
+  <div class="modeBadge">只翻页</div>
+  <div class="modeStatus" id="pageModeStatus">正在读取节目…</div>
+  <div class="bigFlip">
+    <button id="pagePrev" type="button" class="flipBtn flipUp" aria-label="上一页">
+      <span class="flipArrow">↑</span><span class="flipLabel">上一页</span><span class="flipSub">节目单 · 上翻</span>
+    </button>
+    <button id="pageNext" type="button" class="flipBtn flipDown" aria-label="下一页">
+      <span class="flipArrow">↓</span><span class="flipLabel">下一页</span><span class="flipSub">节目单 · 下翻</span>
+    </button>
+  </div>
+</section>
+
+<!-- PPT 到收件箱：只负责把 PPT 发到电脑收件箱 -->
+<section id="pptInboxMode" class="modePane">
+  <div class="modeHead">
+    <div class="modeBadge">PPT 到收件箱</div>
+    <h2>把 PPT 发到电脑收件箱</h2>
+    <p>选好文件发过去，电脑端收件箱会收到这条 PPT；之后可在电脑上决定保存还是直接放映。</p>
+  </div>
+  <div class="uploadBox">
+    <label for="pptInboxFile">选择 PPT 文件（.ppt / .pptx / .pps / .ppsx）</label>
+    <input id="pptInboxFile" type="file" accept=".ppt,.pptx,.pps,.ppsx,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+    <button id="pptInboxSend" type="button" class="gold bigAction">发送到电脑收件箱</button>
+    <div class="progressWrap" id="pptInboxProgressWrap"><div id="pptInboxProgressBar"></div></div>
+    <div class="progressText" id="pptInboxProgressText"></div>
+  </div>
+  <div class="hint">只投递 PPT，不改动节目单；电脑收件箱角标会亮。</div>
+</section>
+
+<!-- PPT 不到收件箱：选好文件立即放映，不保存到电脑 -->
+<section id="pptPlayMode" class="modePane">
+  <div class="modeHead">
+    <div class="modeBadge">PPT 不到收件箱</div>
+    <h2>PPT 直接放映 · 不进收件箱</h2>
+    <p>选好 PPT 上传后，电脑后台自动开始放映；不进收件箱、不保存到电脑；点“结束放映”自动清理临时文件。</p>
+  </div>
+  <div id="pptPlayPick">
+    <div class="uploadBox">
+      <label for="pptPlayFile">选择 PPT 文件（.ppt / .pptx / .pps / .ppsx）</label>
+      <input id="pptPlayFile" type="file" accept=".ppt,.pptx,.pps,.ppsx,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+      <button id="pptPlayStart" type="button" class="gold bigAction">上传并直接放映</button>
+      <div class="progressWrap" id="pptPlayProgressWrap"><div id="pptPlayProgressBar"></div></div>
+      <div class="progressText" id="pptPlayProgressText"></div>
+    </div>
+  </div>
+  <div id="pptPlayLive" class="liveBox" style="display:none">
+    <div class="modeStatus" id="pptPlayStatus">PPT 放映中</div>
+    <div class="bigFlip">
+      <button id="pptPlayPrev" type="button" class="flipBtn flipUp" aria-label="PPT 上一页">
+        <span class="flipArrow">↑</span><span class="flipLabel">上一页</span><span class="flipSub">PPT · 上一页</span>
+      </button>
+      <button id="pptPlayNext" type="button" class="flipBtn flipDown" aria-label="PPT 下一页">
+        <span class="flipArrow">↓</span><span class="flipLabel">下一页</span><span class="flipSub">PPT · 下一页</span>
+      </button>
+    </div>
+    <button id="pptPlayEnd" type="button" class="flipEnd">结束放映</button>
+  </div>
+</section>
+
+<!-- 上传：文件传到电脑收件箱 -->
+<section id="uploadMode" class="modePane">
+  <div class="modeHead">
+    <div class="modeBadge">上传</div>
+    <h2>上传文件到电脑</h2>
+    <p>音乐、视频、图片、PPT 都可以；文件会送到电脑收件箱，不改动节目单。</p>
+  </div>
+  <div class="uploadBox">
+    <label for="uploadModeFile">选择文件（音乐 / 视频 / 图片 / PPT）</label>
+    <input id="uploadModeFile" type="file" accept="audio/*,video/*,image/*,.ppt,.pptx,.pps,.ppsx">
+    <button id="uploadModeSend" type="button" class="gold bigAction">上传到电脑</button>
+    <div class="progressWrap" id="uploadModeProgressWrap"><div id="uploadModeProgressBar"></div></div>
+    <div class="progressText" id="uploadModeProgressText"></div>
+  </div>
+  <div class="hint">上传会进入电脑收件箱，由电脑端决定是否收进节目单。</div>
+</section>
+
+<!-- 节目单：扫码只看节目单，纯展示 -->
+<section id="programMode" class="modePane programPane">
+  <div id="programBg" class="programBg" aria-hidden="true"></div>
+  <div id="programShade" class="programShade" aria-hidden="true"></div>
+  <div class="programHero">
+    <div class="programEyebrow">PROGRAM · 聚会节目单</div>
+    <h2 id="programTitle">聚会节目单</h2>
+    <div class="programMeta" id="programMeta"></div>
+  </div>
+  <div id="programList" class="programList"><div class="programEmpty">正在读取节目单…</div></div>
+  <div class="programFoot">纯展示 · 节目单以现场为准</div>
+</section>
+
+<section class="hero">
+  <div class="eyebrow" id="series">正在读取…</div>
+  <div class="name" id="itemName">—</div>
+  <div class="page" id="pageInfo">—</div>
+  <div class="text" id="currentText">—</div>
+  <div class="next" id="nextText"></div>
+</section>
+
+<div class="actions">
+  <button id="prev">上一段</button>
+  <button id="next">下一段</button>
+  <button class="gold" id="show">上屏</button>
+  <button id="edit">编辑当前项</button>
+</div>
+
+<div class="actions3">
+  <button id="blackScreen">黑屏</button>
+  <button id="restoreDisplay">恢复投屏</button>
+</div>
+
+<section class="noticeCard" id="noticeCard">
+  <label>主屏通知（在画面下方滚动）</label>
+  <div class="noticeRow">
+    <input id="noticeInput" placeholder="例如：请保持安静 / 散会后到前台">
+    <button id="sendNotice" class="gold">发送</button>
+    <button id="clearNotice">清除</button>
+  </div>
+</section>
+
+<section class="mediaCard" id="mediaCard">
+  <div class="mediaHead"><span>音视频控制</span><span id="mediaTime">—</span></div>
+  <div class="mediaBtns">
+    <button id="medPlay">暂停</button>
+    <button id="medStop">停止</button>
+  </div>
+  <input id="medSeek" type="range" min="0" max="1000" value="0" aria-label="播放进度">
+  <div class="volRow"><span>音量</span><input id="medVol" type="range" min="0" max="100" value="100"><span id="medVolText">100%</span></div>
+</section>
+
+<section class="addCard" id="prompterCard" style="display:none;border-color:#6d5730;background:#14150f">
+  <div class="section-title" style="margin:0 0 8px"><span>提词器控制</span><span id="prompterInfo">—</span></div>
+  <div class="hero" style="margin:0 0 10px;padding:12px">
+    <div class="page" id="prompterPage">—</div>
+    <div class="text" id="prompterText" style="font-size:15px;min-height:2.4em;margin-top:8px">—</div>
+  </div>
+  <div class="actions" style="margin:0">
+    <button id="prompterPrev">上一页</button>
+    <button id="prompterNext" class="gold">下一页</button>
+  </div>
+  <div class="hint">只动独立提词器，不影响投屏画面。</div>
+</section>
+
+<div class="section-title" id="listTitle"><span>节目单</span><span id="lockInfo">—</span></div>
+<div id="list"></div>
+
+<div class="section-title" id="quickAddTitle"><span>快速新增</span><span id="undoInfo">可撤销 0 次</span></div>
+<div class="quickBtns">
+  <button id="addSong">加歌</button>
+  <button id="addBible">加经文</button>
+  <button id="addText">加文本</button>
+  <button id="copyItem">复制当前项</button>
+  <button id="undoBtn" disabled>撤销</button>
+</div>
+<section id="addTextPanel">
+  <div class="head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h2 id="addPanelTitle" style="font-size:15px;margin:0;color:var(--gold)">加歌</h2><button id="closeAdd" style="padding:6px 9px;width:auto">关闭</button></div>
+  <div id="addMusicWrap">
+    <label>从音乐库选（可选；选了会加入音频）</label>
+    <select id="addMusic"><option value="">— 手写歌词 —</option></select>
+  </div>
+  <label>名称 / 经文出处</label>
+  <input id="addName" autocomplete="off" placeholder="例如：普世欢腾 / 约翰福音 3:16">
+  <label>正文（每行一页；经文类型同样适用）</label>
+  <textarea id="addLines" placeholder="第一页文字&#10;第二页文字"></textarea>
+  <div class="editor-actions">
+    <button id="saveAdd" class="gold">加入节目单</button>
+    <button id="cancelAdd">取消</button>
+  </div>
+  <div class="hint">加入后会切到新项；如果另一台手机正在编辑，会提示冲突，不会覆盖。</div>
+</section>
+
+<section class="addCard" id="addMedia">
+  <div class="section-title" style="margin:0 0 8px"><span>添加歌曲 / 视频</span><span>上传到本机</span></div>
+  <div class="fileRow">
+    <input id="fileInput" type="file" accept="audio/*,video/*">
+    <button id="uploadBtn" class="gold">上传并添加</button>
+  </div>
+  <label>节目名</label>
+  <input id="mediaName" placeholder="留空则用文件名">
+  <div class="progressWrap" id="progressWrap"><div id="progressBar"></div></div>
+  <div class="progressText" id="progressText"></div>
+  <button id="cancelUpload" style="display:none;margin-top:8px">取消上传</button>
+  <div class="hint">上传只保存到本机 `data/uploads`，不会自动上屏；添加成功后可点节目单或“上屏”。</div>
+</section>
+
+<section class="addCard" id="inboxCard">
+  <div class="section-title" style="margin:0 0 8px"><span>投递到电脑</span><span>进收件箱</span></div>
+  <label>文字（每行一页，电脑端收下后进节目单）</label>
+  <textarea id="inboxText" placeholder="排版太麻烦就直接发这里，电脑端再排" style="min-height:90px"></textarea>
+  <div class="editor-actions" style="margin-top:8px">
+    <button id="inboxSendText" class="gold">发送文字</button>
+    <button id="inboxSendFile">发送文件</button>
+  </div>
+  <label>文件（音乐 / 视频 / PPT / 图片）</label>
+  <input id="inboxFile" type="file" accept="audio/*,video/*,image/*,.ppt,.pptx,.pps,.ppsx">
+  <div class="progressWrap" id="inboxProgressWrap"><div id="inboxProgressBar"></div></div>
+  <div class="progressText" id="inboxProgressText"></div>
+  <div class="hint">投递后电脑控制台「收件箱」角标会亮；收不收由电脑端定，手机这边不会动节目单。</div>
+  <div id="pptInboxWrap" style="display:none;margin-top:12px">
+    <label style="margin-top:0">收件箱里的 PPT</label>
+    <div id="pptInboxList"></div>
+  </div>
+  <div id="pptCtl" class="bigFlip pptFlipInline" style="display:none;margin-top:12px">
+    <button id="pptPrev" type="button" class="flipBtn flipUp" aria-label="PPT 上一页">
+      <span class="flipArrow">↑</span><span class="flipLabel">上一页</span><span class="flipSub">PPT · 上一页</span>
+    </button>
+    <button id="pptNext" type="button" class="flipBtn flipDown" aria-label="PPT 下一页">
+      <span class="flipArrow">↓</span><span class="flipLabel">下一页</span><span class="flipSub">PPT · 下一页</span>
+    </button>
+    <button id="pptEnd" type="button" class="flipEnd">结束放映</button>
+  </div>
+  <div id="pptStateText" class="hint" style="display:none"></div>
+</section>
+
+<section id="editor">
+  <div class="head"><h2>编辑节目</h2><button id="closeEdit" style="padding:6px 9px">关闭</button></div>
+  <label>节目名</label>
+  <input id="eName" autocomplete="off">
+  <label>类型</label>
+  <select id="eType">
+    <option value="text">文字</option>
+    <option value="song">歌曲</option>
+    <option value="bible">经文</option>
+    <option value="audio">音频</option>
+    <option value="video">视频</option>
+  </select>
+  <label>每行一页（提词器按行翻页）</label>
+  <textarea id="eLines"></textarea>
+  <label>媒体路径（音频/视频时）</label>
+  <input id="eSrc" autocomplete="off" placeholder="C:\... 或留空">
+  <div class="editor-actions">
+    <button id="saveItem" class="primary">保存本项</button>
+    <button id="cancelEdit">取消</button>
+  </div>
+  <div class="editor-actions2">
+    <button id="moveUp">上移</button>
+    <button id="moveDown">下移</button>
+    <button id="deleteItem" style="color:var(--red)">删除本项</button>
+  </div>
+  <div class="hint">保存会写入当前场次的 plan.json；手机和电脑同时改同一项时，会先拿编辑锁并提示冲突。</div>
+</section>
+
+<div class="section-title" id="auditTitle"><span>操作记录</span><button id="refreshAudit">刷新</button></div>
+<div id="auditList" class="auditList"></div>
+
+<!-- 全部功能页最底部：和只翻页一样的上下两个翻页大按钮（PPT 放映中优先翻 PPT，结束后自动恢复翻节目单） -->
+<div id="fullPptHint" class="pptPriorityHint"></div>
+<div id="fullFlip" class="fullFlip">
+  <button id="fullPrev" type="button" class="flipBtn flipUp" aria-label="上一页">
+    <span class="flipArrow">↑</span><span class="flipLabel">上一页</span><span class="flipSub">节目单 · 上翻</span>
+  </button>
+  <button id="fullNext" type="button" class="flipBtn flipDown" aria-label="下一页">
+    <span class="flipArrow">↓</span><span class="flipLabel">下一页</span><span class="flipSub">节目单 · 下翻</span>
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const qs = new URLSearchParams(location.search)
+const token = qs.get('token') || ''
+/* PWA：manifest 带上当前扫码令牌，按角色生成独立名称/启动入口；HTTPS/localhost 下注册网络优先 SW，局域网 HTTP 自动跳过 */
+try {
+  const pwaLink = document.getElementById('pwaManifest')
+  if (pwaLink) pwaLink.setAttribute('href', '/mobile.webmanifest' + (token ? ('?token=' + encodeURIComponent(token)) : ''))
+} catch (e) {}
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  navigator.serviceWorker.register('/mobile-sw.js').catch(function () {})
+}
+const owner = 'mobile-' + Math.random().toString(36).slice(2, 7)
+let plan = null, revision = 0, state = null, role = '', editIndex = -1, lockTimer = null
+/* 全局 PPT 放映状态：手机所有翻页入口（只翻页 / 全部功能 / 顶部小按钮 / 蓝牙翻页笔 / 节目单页键盘）都按它优先翻 PPT */
+let pptLive = { playing: false, position: 1, total: 0 }
+/* PPT 刚结束（含翻到最后一页 WPS 自动退出）后的保护期：连点不回落翻节目单，停手约 6 秒后才恢复翻节目单 */
+const PPT_RESUME_IDLE_MS = 6000
+let pptFlipReserveUntil = 0
+function pptReserveActive () { return !pptLive.playing && Date.now() < pptFlipReserveUntil }
+let uploadXhr = null, uploadFile = null
+let undoStack = [], addType = ''
+let media = null, mediaDragging = false
+/* 能力来自 /api/whoami（对齐 v1.0 480caa0）。旧服务端不返回 caps 时按旧角色推断。 */
+let caps = null
+const LEGACY_CAPS = {
+  local: ['read', 'page', 'plan', 'media', 'prompter', 'screen', 'upload', 'inbox'],
+  admin: ['read', 'page', 'plan', 'media', 'prompter', 'screen', 'upload', 'inbox'],
+  editor: ['read', 'page', 'plan', 'media', 'prompter', 'screen', 'upload', 'inbox'],
+  prompter: ['read', 'page', 'prompter']
+}
+function has (cap) {
+  if (caps) return caps.includes(cap)
+  return (LEGACY_CAPS[role] || []).includes(cap)
+}
+/* 只追加模式：有 append 没有 plan。只能往节目单末尾加，不能改已有项。 */
+function appendOnly () { return has('append') && !has('plan') }
+function canWrite () { return has('plan') }
+
+const ROLE_LABEL = {
+  local: '本机', admin: '管理员', editor: '编辑', prompter: '提词器', display: '投屏', guest: '访客',
+  full: '全部功能', page: '只翻页', upload: '上传', sync: '同步版',
+  prompterOnly: '仅提词器', screenOnly: '仅大屏',
+  pptInbox: 'PPT到收件箱', pptPlay: 'PPT不到收件箱', program: '节目单'
+}
+function show (id, on) {
+  const el = document.getElementById(id)
+  if (el) el.style.display = on ? '' : 'none'
+}
+
+function api (path, opt) {
+  const sep = path.includes('?') ? '&' : '?'
+  const url = path + (token ? sep + 'token=' + encodeURIComponent(token) : '')
+  return fetch(url, Object.assign({ cache: 'no-store' }, opt || {})).then(r => {
+    // 403＝有这个能力但不在主控电脑的局域网内；401＝令牌没这项能力（对齐 480caa0）
+    if (r.status === 403) showToast('不在主控电脑所在的局域网内，无法控制')
+    return r
+  })
+}
+function showToast (text) {
+  const el = document.getElementById('toast')
+  el.textContent = text; el.style.display = 'block'
+  clearTimeout(showToast.t); showToast.t = setTimeout(() => { el.style.display = 'none' }, 2200)
+}
+function esc (s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+}
+function currentItem () {
+  if (!plan || !state) return null
+  return (plan.items || [])[state.itemIndex] || null
+}
+function snapshotPlan () {
+  if (!plan) return
+  try {
+    undoStack.push(JSON.stringify(plan))
+    if (undoStack.length > 30) undoStack.shift()
+    updateUndoInfo()
+  } catch (e) {}
+}
+function updateUndoInfo () {
+  const el = document.getElementById('undoInfo')
+  el.textContent = undoStack.length ? '可撤销 ' + undoStack.length + ' 次' : '暂无可撤销'
+  document.getElementById('undoBtn').disabled = undoStack.length === 0
+}
+function fmtTime (sec) {
+  sec = Math.max(0, Number(sec) || 0)
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60)
+  return m + ':' + (s < 10 ? '0' : '') + s
+}
+function mediaSrcOf (item) {
+  if (!item || !item.src) return ''
+  return String(item.src).replace(/\\/g, '/')
+}
+async function loadMedia () {
+  const card = document.getElementById('mediaCard')
+  if (!state || !(state.itemType === 'video' || state.itemType === 'audio')) {
+    card.classList.remove('on')
+    media = null
+    return
+  }
+  card.classList.add('on')
+  try {
+    const r = await api('/api/media')
+    if (!r.ok) return
+    const d = await r.json()
+    media = d.media || null
+    if (!media) {
+      document.getElementById('mediaTime').textContent = '尚未上屏'
+      return
+    }
+    const dur = Number(media.duration) || 0
+    const cur = Number(media.currentTime || media.t) || 0
+    if (!mediaDragging) {
+      document.getElementById('medSeek').value = dur ? Math.round(cur / dur * 1000) : 0
+    }
+    document.getElementById('mediaTime').textContent = dur
+      ? (fmtTime(cur) + ' / ' + fmtTime(dur))
+      : ('已播放 ' + fmtTime(cur))
+    document.getElementById('medPlay').textContent = media.actualPlaying ? '暂停' : '播放'
+    const vol = Math.round((media.volume == null ? 1 : media.volume) * 100)
+    document.getElementById('medVol').value = vol
+    document.getElementById('medVolText').textContent = vol + '%'
+  } catch (e) {}
+}
+async function mediaAction (action, extra) {
+  const body = Object.assign({ action }, extra || {})
+  const r = await api('/api/media', { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify(body) })
+  if (!r.ok) { const t = await r.text(); showToast('音视频控制失败 ' + t.slice(0, 80)); return }
+  const d = await r.json()
+  media = d.media || null
+  await loadMedia()
+}
+function renderState (s) {
+  if (!s) return
+  state = s
+  document.getElementById('series').textContent = s.seriesName || '聚会总控'
+  document.getElementById('itemName').textContent = s.itemName || '等待节目单'
+  document.getElementById('pageInfo').textContent = '第 ' + (s.itemIndex + 1) + ' 项 / 共 ' + s.itemTotal + ' 项 · 第 ' + (s.pageIndex + 1) + ' / ' + s.pageTotal + ' 段'
+  document.getElementById('currentText').textContent = s.current || '（空）'
+  document.getElementById('nextText').textContent = s.next ? ('下一段：\n' + s.next) : ''
+  const conn = document.getElementById('conn')
+  conn.classList.toggle('on', !!s.consoleOnline)
+  document.getElementById('connText').textContent = s.consoleOnline ? '控制台在线' : '控制台离线 · 服务在线'
+  document.querySelectorAll('.item').forEach(el => {
+    el.classList.toggle('current', Number(el.dataset.i) === s.itemIndex)
+  })
+  renderPageModeStatus()
+  renderFlipPriority()
+  if (role === 'program') renderProgramMode()
+  if (s.itemType === 'video' || s.itemType === 'audio') loadMedia().catch(() => {})
+  else document.getElementById('mediaCard').classList.remove('on')
+}
+/* 只翻页页顶部状态：PPT 放映中优先显示 PPT 进度，PPT 结束后恢复节目单进度 */
+function renderPageModeStatus () {
+  const pms = document.getElementById('pageModeStatus')
+  if (!pms) return
+  if (pptLive.playing) {
+    const pos = pptLive.position || 1
+    const total = pptLive.total || '?'
+    pms.className = 'modeStatus ppt-on'
+    pms.innerHTML = '▶ <b>PPT 放映中</b> · 第 <b>' + pos + '</b> / ' + esc(String(total)) + ' 页' +
+      '<div class="pptSub">上下按钮 / 翻页笔 / 顶部小按钮都在翻 PPT；PPT 结束后自动恢复翻节目单</div>'
+    return
+  }
+  if (pptReserveActive()) {
+    pms.className = 'modeStatus ppt-on'
+    pms.innerHTML = '⏸ <b>PPT 已结束放映</b>' +
+      '<div class="pptSub">保护中：继续连点不会翻节目单，停手约 6 秒后自动恢复翻节目单</div>'
+    return
+  }
+  pms.className = 'modeStatus'
+  if (!state) { pms.innerHTML = '正在读取节目…'; return }
+  pms.innerHTML = '第 <b>' + (state.itemIndex + 1) + '</b> / ' + state.itemTotal + ' 项 · 第 <b>' +
+    (state.pageIndex + 1) + '</b> / ' + state.pageTotal + ' 页' +
+    (state.itemName ? ' · ' + esc(state.itemName) : '')
+}
+/* 所有翻页入口的提示文案随 PPT 放映状态切换：放映中显示 PPT 上一页/下一页，结束后恢复节目单 */
+function renderFlipPriority () {
+  const playing = !!pptLive.playing
+  const resting = !playing && pptReserveActive()
+  const subPrev = playing ? 'PPT · 上一页' : (resting ? 'PPT 已结束 · 稍后恢复' : '节目单 · 上翻')
+  const subNext = playing ? 'PPT · 下一页' : (resting ? 'PPT 已结束 · 稍后恢复' : '节目单 · 下翻')
+  ;[['pagePrev', '上一页'], ['fullPrev', '上一页']].forEach(function (it) {
+    const el = document.getElementById(it[0])
+    if (!el) return
+    const sub = el.querySelector('.flipSub')
+    if (sub) sub.textContent = subPrev
+    el.setAttribute('aria-label', playing ? 'PPT 上一页' : (resting ? 'PPT 已结束放映' : it[1]))
+  })
+  ;[['pageNext', '下一页'], ['fullNext', '下一页']].forEach(function (it) {
+    const el = document.getElementById(it[0])
+    if (!el) return
+    const sub = el.querySelector('.flipSub')
+    if (sub) sub.textContent = subNext
+    el.setAttribute('aria-label', playing ? 'PPT 下一页' : (resting ? 'PPT 已结束放映' : it[1]))
+  })
+  const p = document.getElementById('prev')
+  const n = document.getElementById('next')
+  if (p) p.textContent = playing ? 'PPT 上一页' : (resting ? 'PPT 已结束' : '上一段')
+  if (n) n.textContent = playing ? 'PPT 下一页' : (resting ? 'PPT 已结束' : '下一段')
+  const hint = document.getElementById('fullPptHint')
+  if (hint) {
+    hint.style.display = (playing || resting) ? 'block' : 'none'
+    if (playing) {
+      hint.innerHTML = '▶ <b>PPT 放映中</b> · 第 <b>' + (pptLive.position || 1) + '</b> / ' +
+        esc(String(pptLive.total || '?')) + ' 页 · 底部上下大按钮优先翻 PPT，结束后自动恢复翻节目单'
+    } else if (resting) {
+      hint.innerHTML = '⏸ <b>PPT 已结束放映</b> · 保护中：继续连点不会翻节目单，停手约 6 秒后自动恢复翻节目单'
+    }
+  }
+  renderPageModeStatus()
+}
+function renderList () {
+  const list = document.getElementById('list')
+  if (!plan || !plan.items) { list.innerHTML = '<div class="hint">没有节目单</div>'; return }
+  list.innerHTML = plan.items.map((it, i) => {
+    const lines = Array.isArray(it.lines) ? it.lines.length : 0
+    return '<div class="item' + (state && state.itemIndex === i ? ' current' : '') + '" data-i="' + i + '">' +
+      '<div class="idx">' + (i + 1) + '</div>' +
+      '<div class="body"><div class="nm">' + esc(it.name || '未命名') + '</div>' +
+      '<div class="sub">' + esc(it.type || 'text') + ' · ' + lines + ' 段</div></div>' +
+      '<div class="lock" id="lk' + i + '"></div></div>'
+  }).join('')
+  list.querySelectorAll('.item').forEach(el => {
+    el.addEventListener('click', () => {
+      const i = Number(el.dataset.i)
+      if (!role || role === 'guest') return
+      gotoItem(i)
+    })
+  })
+  if (state && state.itemIndex >= 0) {
+    const cur = document.querySelector('.item.current')
+    if (cur) cur.scrollIntoView({ block: 'nearest' })
+  }
+}
+const PROGRAM_TYPE = {
+  text: '文字', song: '歌曲', bible: '经文', poem: '诗歌', audio: '音乐', video: '视频',
+  ppt: 'PPT', image: '图片', countdown: '倒计时'
+}
+let programSig = ''
+let programBgSig = ''
+async function loadProgramBg () {
+  if (role !== 'program') return
+  try {
+    const r = await api('/api/program/bg')
+    if (!r.ok) return
+    const d = await r.json()
+    if (!d.ok || !d.bg) return
+    const bg = d.bg
+    const sig = [bg.mode, bg.dim, bg.blur, bg.bgColor, bg.imageUrl, bg.version].join('|')
+    if (sig === programBgSig) return
+    programBgSig = sig
+    const pane = document.getElementById('programMode')
+    const layer = document.getElementById('programBg')
+    const shade = document.getElementById('programShade')
+    if (!pane || !layer || !shade) return
+    const dim = Math.max(0, Math.min(0.92, Number(bg.dim) || 0))
+    const blur = Math.max(0, Math.min(20, Number(bg.blur) || 0))
+    const color = /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(String(bg.bgColor || '')) ? bg.bgColor : '#0b1220'
+    pane.style.backgroundColor = color
+    if (bg.imageUrl) {
+      const sep = String(bg.imageUrl).includes('?') ? '&' : '?'
+      const u = String(bg.imageUrl) + (token ? sep + 'token=' + encodeURIComponent(token) : '')
+      layer.style.backgroundImage = 'url("' + u.replace(/"/g, '%22') + '")'
+      layer.style.filter = blur > 0 ? 'blur(' + blur + 'px)' : 'none'
+      layer.style.transform = blur > 0 ? 'scale(1.05)' : 'none'
+    } else {
+      layer.style.backgroundImage = 'none'
+      layer.style.filter = 'none'
+      layer.style.transform = 'none'
+    }
+    layer.style.opacity = '1'
+    shade.style.background = 'linear-gradient(180deg, rgba(7,11,19,' +
+      Math.max(0, dim - 0.10).toFixed(2) + ') 0%, rgba(5,8,14,' +
+      Math.min(0.96, dim + 0.16).toFixed(2) + ') 100%)'
+  } catch (e) {}
+}
+function programPagesOf (it) {
+  if (Array.isArray(it.sections) && it.sections.length) return it.sections.length
+  if (Array.isArray(it.lines)) return it.lines.length
+  return 0
+}
+function programPreviewOf (it) {
+  if (Array.isArray(it.lines)) {
+    const line = it.lines.find(x => String(x == null ? '' : x).trim())
+    if (line) return String(line).trim()
+  }
+  if (Array.isArray(it.sections)) {
+    for (const sec of it.sections) {
+      const arr = sec && Array.isArray(sec.lines) ? sec.lines : []
+      const line = arr.find(x => String(x == null ? '' : x).trim())
+      if (line) return String(line).trim()
+    }
+  }
+  const src = String(it.src || '')
+  return src ? src.split(/[\\/]/).pop() : ''
+}
+function renderProgramMode () {
+  if (role !== 'program') return
+  const items = plan && Array.isArray(plan.items) ? plan.items : []
+  const cur = state && Number.isFinite(state.itemIndex) ? state.itemIndex : -1
+  const sig = [revision, items.length, cur, state ? state.pageIndex : -1, plan ? plan.name || '' : ''].join('|')
+  if (sig === programSig) return
+  programSig = sig
+  const title = (plan && plan.name) || (state && state.seriesName) || '聚会节目单'
+  document.getElementById('programTitle').textContent = title || '聚会节目单'
+  const curItem = cur >= 0 ? items[cur] : null
+  document.getElementById('programMeta').innerHTML =
+    '<span>共 ' + items.length + ' 项</span>' +
+    (cur >= 0 ? '<span>当前第 ' + (cur + 1) + ' 项</span>' : '<span>尚未开始</span>') +
+    (curItem ? '<span>正在：' + esc(curItem.name || '未命名') + '</span>' : '') +
+    (cur >= 0 && state && state.pageTotal ? '<span>第 ' + ((state.pageIndex || 0) + 1) + ' / ' + state.pageTotal + ' 页</span>' : '')
+  const list = document.getElementById('programList')
+  if (!items.length) {
+    list.innerHTML = '<div class="programEmpty">还没有节目单内容</div>'
+    return
+  }
+  list.innerHTML = items.map((it, i) => {
+    const t = String(it.type || 'text')
+    const label = PROGRAM_TYPE[t] || t
+    const cnt = programPagesOf(it)
+    const sub = programPreviewOf(it)
+    const isCur = i === cur
+    return '<article class="progCard' + (isCur ? ' current' : '') + '">' +
+      '<div class="progNo">' + (i + 1) + '</div>' +
+      '<div class="progBody"><div class="progTop">' +
+      '<span class="progName">' + esc(it.name || '未命名') + '</span>' +
+      '<span class="progType t-' + esc(t) + '">' + esc(label) + '</span>' +
+      (isCur ? '<span class="progNow">正在</span>' : '') +
+      '</div>' +
+      (sub ? '<div class="progSub">' + esc(sub) + '</div>' : '') +
+      '</div>' +
+      (cnt ? '<div class="progCount">' + cnt + ' 页</div>' : '') +
+      '</article>'
+  }).join('')
+}
+async function loadPlan () {
+  const r = await api('/api/plan')
+  if (r.status === 401) { showToast('令牌无效，手机只能看不能改'); return }
+  const d = await r.json()
+  if (!d.ok) return
+  plan = d.plan; revision = Number(d.revision) || 0
+  renderList()
+  if (role === 'program') { renderProgramMode(); loadProgramBg() }
+}
+/* 条件请求（对齐「省电」这条建议）：服务端给了 ETag 就带回去，
+   内容没变时返回 304，连 JSON 都不解、也不动 DOM——手机不发烫。 */
+let stateEtag = ''
+async function loadState () {
+  const opt = stateEtag ? { headers: { 'If-None-Match': stateEtag } } : {}
+  const r = await api('/api/state', opt)
+  if (r.status === 304) return          // 没变，什么都不做
+  if (r.status === 401) return
+  const et = r.headers.get('ETag')
+  if (et) stateEtag = et
+  const d = await r.json()
+  if (d.ok) renderState(d)
+}
+async function loadWho () {
+  const r = await api('/api/whoami')
+  if (!r.ok) return
+  const d = await r.json()
+  role = d.role || ''
+  caps = Array.isArray(d.caps) ? d.caps : null
+  applyRole()
+}
+/* 按能力显隐（对齐 480caa0）。没有的能力整块拿掉，不留「点了没反应」的按钮。 */
+function applyRole () {
+  const label = ROLE_LABEL[role] || role || '未知'
+  document.getElementById('lockInfo').textContent = label + (canWrite() ? ' · 可编辑' : (appendOnly() ? ' · 只能追加' : ' · 只读'))
+  const el = document.getElementById('roleTag')
+  if (el) el.textContent = label
+  const DEDICATED_MODES = ['page', 'pptInbox', 'pptPlay', 'upload', 'program']
+  if (DEDICATED_MODES.includes(role)) document.body.dataset.mode = role
+  else delete document.body.dataset.mode
+
+  show('prev', has('page'))
+  show('next', has('page'))
+  show('show', has('screen'))
+  show('edit', has('plan'))
+  show('blackScreen', has('screen'))
+  show('restoreDisplay', has('screen'))
+  show('noticeCard', has('screen'))
+  show('quickAddTitle', has('plan') || has('append'))
+  show('addSong', has('plan') || has('append'))
+  show('addBible', has('plan') || has('append'))
+  show('addText', has('plan') || has('append'))
+  show('copyItem', has('plan'))
+  show('undoBtn', has('plan'))
+  show('addMedia', has('upload') && (has('plan') || has('append')))
+  show('inboxCard', has('inbox') || role === 'local')
+  show('prompterCard', has('prompter'))
+  show('listTitle', has('read'))
+  show('list', has('read'))
+  show('auditTitle', has('read'))
+  show('auditList', has('read'))
+  show('refreshAudit', has('read'))
+  const mediaCard = document.getElementById('mediaCard')
+  if (mediaCard && !has('media')) mediaCard.classList.remove('on')
+  const hint = document.getElementById('appendHint')
+  if (hint) hint.style.display = appendOnly() ? 'block' : 'none'
+  if (has('prompter')) startPrompterCard()
+  if (role === 'program') { renderProgramMode(); loadProgramBg() }
+  if (has('inbox') || role === 'local') loadPptInbox().catch(() => {})
+  if (has('read')) pollPpt().catch(() => {})
+  renderFlipPriority()
+}
+
+/* 提词器卡片（对齐 480caa0）：此前 prompterOnly 打开手机页没有任何提词界面，
+   用短链进来等于一张白纸。这里补「读当前页 + 独立翻页」，不动投屏画面。 */
+let prompterTimer = null
+async function loadPrompterState () {
+  try {
+    const r = await api('/api/prompter/state')
+    if (!r.ok) return
+    const d = await r.json()
+    const page = document.getElementById('prompterPage')
+    const text = document.getElementById('prompterText')
+    const info = document.getElementById('prompterInfo')
+    if (info) info.textContent = d.itemName || '—'
+    if (page) page.textContent = (Number(d.pageIndex || 0) + 1) + ' / ' + (Number(d.pageTotal) || 1)
+    if (text) text.textContent = String(d.current || '').trim() || '—'
+  } catch (e) {}
+}
+function startPrompterCard () {
+  if (prompterTimer) return
+  loadPrompterState()
+  prompterTimer = setInterval(loadPrompterState, 1500)
+}
+async function prompterStep (dir) {
+  if (!has('prompter')) { showToast('这个版本没有提词器权限'); return }
+  const r = await api('/api/prompter/step?dir=' + dir, { method: 'POST' })
+  if (!r.ok) { showToast('翻页失败（' + r.status + '）'); return }
+  loadPrompterState()
+}
+const _pp = document.getElementById('prompterPrev')
+const _pn = document.getElementById('prompterNext')
+if (_pp) _pp.onclick = () => prompterStep('prev')
+if (_pn) _pn.onclick = () => prompterStep('next')
+
+const AUDIT_LABEL = {
+  'plan.write': '改节目单', 'plan.item': '编辑节目', 'lock.acquire': '拿编辑锁', 'lock.release': '释放锁',
+  'display.item': '推送上屏', 'display.black': '黑屏', 'display.notice': '主屏通知',
+  'upload': '上传素材', 'media.play': '播放', 'media.pause': '暂停', 'media.stop': '停止',
+  'media.seek': '拖动进度', 'media.volume': '调音量'
+}
+async function loadAudit () {
+  const r = await api('/api/audit?limit=8')
+  if (!r.ok) { document.getElementById('auditList').innerHTML = '<div class="hint">只读账号看不到操作记录</div>'; return }
+  const d = await r.json()
+  if (!d.ok) return
+  const rows = (d.entries || []).map(e => {
+    const time = new Date(e.ts).toLocaleTimeString('zh-CN', { hour12: false })
+    const label = AUDIT_LABEL[e.action] || e.action
+    const extra = e.name ? (' · ' + e.name) : (e.index != null ? (' · 第 ' + (e.index + 1) + ' 项') : '')
+    return '<div class="auditRow"><span>' + time + ' · ' + esc(e.role || 'local') + '</span><b>' + esc(label + extra) + '</b></div>'
+  }).join('')
+  document.getElementById('auditList').innerHTML = rows || '<div class="hint">还没有操作记录</div>'
+}
+async function gotoItem (i, page) {
+  const r = await api('/api/goto', { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({ index: i, pageIndex: page == null ? 0 : page }) })
+  if (!r.ok) { const t = await r.text(); showToast('跳转失败 ' + t.slice(0, 80)); return }
+  const d = await r.json()
+  if (d.state) renderState(d.state)
+}
+async function step (dir) {
+  const r = await api('/api/step?dir=' + dir, { method: 'POST' })
+  if (!r.ok) return
+  const d = await r.json()
+  if (d.state) renderState(d.state)
+}
+async function pushItem () {
+  if (!state) return
+  const r = await api('/api/display/item', { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({ index: state.itemIndex, pageIndex: state.pageIndex }) })
+  if (!r.ok) { showToast('上屏失败，检查令牌/服务'); return }
+  showToast('已上屏：' + (state.itemName || ''))
+}
+async function blackScreen () {
+  if (!has('screen')) { showToast('这个版本不能黑屏'); return }
+  const r = await api('/api/display/black', { method: 'POST' })
+  if (!r.ok) { showToast('黑屏失败 ' + (await r.text()).slice(0, 80)); return }
+  showToast('主屏已黑屏；点“恢复投屏”回到当前项')
+}
+async function restoreDisplay () {
+  if (!has('screen')) { showToast('这个版本不能投屏'); return }
+  await pushItem()
+}
+async function sendNotice () {
+  if (!has('screen')) { showToast('这个版本不能发通知'); return }
+  const text = document.getElementById('noticeInput').value.trim()
+  if (!text) { showToast('先输入通知内容'); return }
+  const r = await api('/api/display/notice', {
+    method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({ text })
+  })
+  if (!r.ok) { showToast('通知失败 ' + (await r.text()).slice(0, 80)); return }
+  showToast('通知已发送')
+}
+async function clearNotice () {
+  if (!has('screen')) return
+  const r = await api('/api/display/notice', {
+    method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({ text: '' })
+  })
+  if (r.ok) showToast('通知已清除')
+}
+function openEditor () {
+  if (!state) return
+  const it = currentItem()
+  if (!it) { showToast('当前没有节目'); return }
+  editIndex = state.itemIndex
+  document.getElementById('eName').value = it.name || ''
+  document.getElementById('eType').value = it.type || 'text'
+  document.getElementById('eLines').value = (it.lines || []).join('\n')
+  document.getElementById('eSrc').value = it.src || ''
+  document.getElementById('editor').classList.add('on')
+  document.getElementById('editor').scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+function closeEditor () { document.getElementById('editor').classList.remove('on'); editIndex = -1 }
+async function acquireLock () {
+  const r = await api('/api/lock', { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({ owner, key: 'plan', ttl: 30000 }) })
+  if (r.status === 409) { const d = await r.json(); showToast('正在被 ' + (d.lock && d.lock.owner || '别人') + ' 编辑'); return false }
+  if (!r.ok) { showToast('拿不到编辑锁'); return false }
+  clearInterval(lockTimer)
+  lockTimer = setInterval(() => { api('/api/lock', { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({ owner, key: 'plan', ttl: 30000 }) }).catch(() => {}) }, 12000)
+  return true
+}
+async function releaseLock () {
+  clearInterval(lockTimer); lockTimer = null
+  try { await api('/api/lock/release', { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({ owner }) }) } catch (e) {}
+}
+async function saveItem () {
+  if (editIndex < 0) return
+  if (!has('plan')) { showToast('这个版本不能保存'); return }
+  if (!(await acquireLock())) return
+  await loadPlan()
+  snapshotPlan()
+  const patch = {
+    name: document.getElementById('eName').value.trim() || '未命名',
+    type: document.getElementById('eType').value,
+    lines: document.getElementById('eLines').value.split('\n'),
+    src: document.getElementById('eSrc').value.trim()
+  }
+  const r = await api('/api/plan/item', { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({ index: editIndex, patch, baseRevision: revision }) })
+  await releaseLock()
+  if (r.status === 409) { showToast('节目单已更新，正在刷新'); await loadPlan(); return }
+  if (!r.ok) { showToast('保存失败 ' + (await r.text()).slice(0, 80)); return }
+  const d = await r.json()
+  revision = Number(d.revision) || revision
+  await loadPlan(); await loadState()
+  showToast('已保存本项')
+  closeEditor()
+}
+function populateMusic () {
+  const sel = document.getElementById('addMusic')
+  const list = (plan && plan.musicList) || []
+  sel.innerHTML = '<option value="">— 手写歌词 —</option>' + list.map((m, i) =>
+    '<option value="' + esc(m.src || '') + '" data-title="' + esc(m.title || ('歌曲' + (i + 1))) + '">' +
+    esc(m.title || ('歌曲' + (i + 1))) + '</option>').join('')
+}
+function openAddPanel (type) {
+  addType = type
+  document.getElementById('addPanelTitle').textContent = type === 'bible' ? '加经文' : type === 'text' ? '加文本' : '加歌'
+  document.getElementById('addName').value = ''
+  document.getElementById('addLines').value = ''
+  document.getElementById('addMusicWrap').style.display = type === 'song' ? 'block' : 'none'
+  if (type === 'song') populateMusic()
+  document.getElementById('addTextPanel').classList.add('on')
+  document.getElementById('addName').focus()
+}
+function closeAddPanel () {
+  document.getElementById('addTextPanel').classList.remove('on')
+  addType = ''
+}
+async function addTextItem () {
+  if (!addType) return
+  if (!has('plan') && !has('append')) { showToast('这个版本不能新增'); return }
+  const musicSel = document.getElementById('addMusic')
+  const musicOption = addType === 'song' && musicSel.value ? musicSel.options[musicSel.selectedIndex] : null
+  const musicSrc = musicOption ? musicOption.value : ''
+  const musicTitle = musicOption ? (musicOption.dataset.title || '') : ''
+  const defaultName = addType === 'bible' ? '未命名经文' : addType === 'text' ? '未命名文本' : '未命名歌曲'
+  const name = document.getElementById('addName').value.trim() || musicTitle || defaultName
+  const lines = document.getElementById('addLines').value.split('\n').filter(x => x.length > 0)
+  if (!lines.length && !musicSrc) { showToast('歌词/正文不能为空'); return }
+  if (!(await acquireLock())) return
+  try {
+    await loadPlan()
+    snapshotPlan()
+    const itemType = musicSrc ? 'audio' : addType
+    const cur = state && Number.isFinite(state.itemIndex) ? state.itemIndex : plan.items.length - 1
+    // 只追加模式（sync 角色）：一律排到末尾，插中间会被服务端 403 拒掉
+    const newIndex = appendOnly() ? plan.items.length : Math.max(0, Math.min(plan.items.length, cur + 1))
+    plan.items.splice(newIndex, 0, { name, type: itemType, lines, src: musicSrc, volume: 1, loop: false })
+    const r = await api('/api/plan', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ plan, baseRevision: revision })
+    })
+    if (r.status === 409) { showToast('节目单刚被别人更新，刷新后再试'); await loadPlan(); return }
+    if (!r.ok) { showToast('新增失败：' + (await r.text()).slice(0, 100)); return }
+    const d = await r.json()
+    revision = Number(d.revision) || revision
+    await loadPlan()
+    await gotoItem(newIndex, 0)
+    await pushItem()
+    closeAddPanel()
+    showToast('已加入：' + name + '（排到当前项后面）')
+  } finally {
+    await releaseLock()
+  }
+}
+async function copyCurrent () {
+  if (!plan || !state) { showToast('当前没有节目'); return }
+  if (!has('plan')) { showToast('这个版本不能复制'); return }
+  if (!(await acquireLock())) return
+  try {
+    await loadPlan()
+    const src = plan.items[state.itemIndex]
+    if (!src) { showToast('当前项不存在'); return }
+    snapshotPlan()
+    const copy = JSON.parse(JSON.stringify(src))
+    copy.name = (src.name || '未命名') + '（副本）'
+    const newIndex = state.itemIndex + 1
+    plan.items.splice(newIndex, 0, copy)
+    const r = await api('/api/plan', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ plan, baseRevision: revision })
+    })
+    if (r.status === 409) { showToast('节目单刚被别人更新，刷新后再试'); await loadPlan(); return }
+    if (!r.ok) { showToast('复制失败：' + (await r.text()).slice(0, 80)); return }
+    const d = await r.json()
+    revision = Number(d.revision) || revision
+    await loadPlan()
+    await gotoItem(newIndex, 0)
+    await pushItem()
+    showToast('已复制：' + copy.name)
+  } finally {
+    await releaseLock()
+  }
+}
+async function moveCurrent (delta) {
+  if (!plan || !state) return
+  if (!has('plan')) { showToast('这个版本不能排序'); return }
+  const idx = editIndex >= 0 ? editIndex : state.itemIndex
+  const target = idx + delta
+  if (idx < 0 || target < 0 || target >= plan.items.length) return
+  if (!(await acquireLock())) return
+  try {
+    await loadPlan()
+    if (target >= plan.items.length) return
+    snapshotPlan()
+    const arr = plan.items
+    const item = arr.splice(idx, 1)[0]
+    arr.splice(target, 0, item)
+    const r = await api('/api/plan', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ plan, baseRevision: revision })
+    })
+    if (r.status === 409) { showToast('节目单刚被别人更新，刷新后再试'); await loadPlan(); return }
+    if (!r.ok) { showToast('排序失败：' + (await r.text()).slice(0, 80)); return }
+    const d = await r.json()
+    revision = Number(d.revision) || revision
+    editIndex = target
+    await loadPlan()
+    await gotoItem(target, 0)
+    closeEditor()
+    showToast(delta < 0 ? '已上移' : '已下移')
+  } finally {
+    await releaseLock()
+  }
+}
+async function deleteCurrent () {
+  if (!plan || !state) return
+  if (!has('plan')) { showToast('这个版本不能删除'); return }
+  if (!confirm('删除当前节目？“' + (state.itemName || '') + '”')) return
+  const idx = editIndex >= 0 ? editIndex : state.itemIndex
+  if (idx < 0) return
+  if (!(await acquireLock())) return
+  try {
+    await loadPlan()
+    if (!plan.items.length) return
+    snapshotPlan()
+    plan.items.splice(idx, 1)
+    const r = await api('/api/plan', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ plan, baseRevision: revision })
+    })
+    if (r.status === 409) { showToast('节目单刚被别人更新，刷新后再试'); await loadPlan(); return }
+    if (!r.ok) { showToast('删除失败：' + (await r.text()).slice(0, 80)); return }
+    const d = await r.json()
+    revision = Number(d.revision) || revision
+    await loadPlan()
+    const next = Math.max(0, Math.min(idx, plan.items.length - 1))
+    await gotoItem(next, 0)
+    closeEditor()
+    showToast('已删除')
+  } finally {
+    await releaseLock()
+  }
+}
+async function undoPlan () {
+  if (!undoStack.length) { showToast('没有可撤销的操作'); return }
+  if (!has('plan')) { showToast('这个版本不能撤销'); return }
+  if (!(await acquireLock())) return
+  try {
+    await loadPlan()
+    const snapshot = undoStack.pop()
+    let restored
+    try { restored = JSON.parse(snapshot) } catch (e) { showToast('撤销快照损坏'); return }
+    const r = await api('/api/plan', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ plan: restored, baseRevision: revision })
+    })
+    if (r.status === 409) { undoStack.push(snapshot); showToast('节目单刚被别人更新，刷新后再试'); await loadPlan(); return }
+    if (!r.ok) { undoStack.push(snapshot); showToast('撤销失败：' + (await r.text()).slice(0, 80)); return }
+    const d = await r.json()
+    revision = Number(d.revision) || revision
+    await loadPlan()
+    await gotoItem(Math.max(0, Math.min((state && state.itemIndex) || 0, plan.items.length - 1)), 0)
+    await pushItem()
+    closeEditor()
+    updateUndoInfo()
+    showToast('已撤销')
+  } finally {
+    await releaseLock()
+  }
+}
+async function refreshLockInfo () {
+  try {
+    const r = await api('/api/lock')
+    if (!r.ok) return
+    const d = await r.json()
+    const label = ROLE_LABEL[role] || role || '未知'
+    document.getElementById('lockInfo').textContent = d.locked
+      ? (d.lock.owner + ' 正在编辑')
+      : (label + (canWrite() ? ' · 可编辑' : (appendOnly() ? ' · 只能追加' : ' · 只读')))
+  } catch (e) {}
+}
+function connectStream () {
+  const sep = '/api/stream'.includes('?') ? '&' : '?'
+  const es = new EventSource('/api/stream' + (token ? sep + 'token=' + encodeURIComponent(token) : ''))
+  es.onmessage = e => { try { renderState(JSON.parse(e.data)) } catch (err) {} }
+  es.onerror = () => { document.getElementById('conn').classList.remove('on'); document.getElementById('connText').textContent = '连接中断' }
+}
+function uploadUi (on, text) {
+  document.getElementById('uploadBtn').disabled = !!on
+  document.getElementById('cancelUpload').style.display = on ? 'block' : 'none'
+  document.getElementById('progressWrap').classList.toggle('on', !!on)
+  document.getElementById('progressText').classList.toggle('on', !!on)
+  if (text) document.getElementById('progressText').textContent = text
+}
+function uploadProgress (pct, text) {
+  document.getElementById('progressBar').style.width = Math.max(0, Math.min(100, pct)) + '%'
+  if (text) document.getElementById('progressText').textContent = text
+}
+async function addMediaItem (filePath, name, type) {
+  if (!plan) await loadPlan()
+  if (!(await acquireLock())) return
+  try {
+    await loadPlan()
+    snapshotPlan()
+    const item = {
+      name: name || '未命名',
+      type: type,
+      src: filePath,
+      lines: [],
+      volume: 1,
+      loop: false
+    }
+    plan.items = plan.items || []
+    const cur = state && Number.isFinite(state.itemIndex) ? state.itemIndex : plan.items.length - 1
+    // 只追加模式（sync 角色）：一律排到末尾，插中间会被服务端 403 拒掉
+    const newIndex = appendOnly() ? plan.items.length : Math.max(0, Math.min(plan.items.length, cur + 1))
+    plan.items.splice(newIndex, 0, item)
+    const r = await api('/api/plan', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ plan, baseRevision: revision })
+    })
+    if (r.status === 409) {
+      showToast('节目单刚被另一台设备改过，请刷新后再添加')
+      await loadPlan()
+      return
+    }
+    if (!r.ok) { showToast('添加失败：' + (await r.text()).slice(0, 100)); return }
+    const d = await r.json()
+    revision = Number(d.revision) || revision
+    await loadPlan()
+    await gotoItem(newIndex, 0)
+    await pushItem()
+    showToast('已添加：' + name)
+    document.getElementById('mediaName').value = ''
+    document.getElementById('fileInput').value = ''
+    uploadFile = null
+  } finally {
+    await releaseLock()
+  }
+}
+function uploadAndAdd () {
+  if (!uploadFile) { showToast('先选择一个音频或视频文件'); return }
+  if (!has('upload')) { showToast('这个版本不能上传'); return }
+  if (uploadFile.size > 150 * 1024 * 1024) { showToast('文件超过 150MB'); return }
+  const name = document.getElementById('mediaName').value.trim() || uploadFile.name.replace(/\.\w+$/, '')
+  const type = (uploadFile.type || '').startsWith('audio/') ? 'audio' : 'video'
+  const xhr = new XMLHttpRequest()
+  uploadXhr = xhr
+  uploadUi(true, '准备上传…')
+  uploadProgress(0, '0%')
+  xhr.open('POST', '/api/upload?token=' + encodeURIComponent(token))
+  xhr.setRequestHeader('x-file-name', encodeURIComponent(uploadFile.name))
+  xhr.setRequestHeader('content-type', uploadFile.type || 'application/octet-stream')
+  xhr.upload.onprogress = ev => {
+    if (!ev.lengthComputable) return
+    const pct = ev.loaded / ev.total * 100
+    uploadProgress(pct, Math.round(pct) + '% · ' + (ev.loaded / 1024 / 1024).toFixed(1) + ' MB')
+  }
+  xhr.onload = async () => {
+    uploadXhr = null
+    if (xhr.status !== 200) {
+      uploadUi(false)
+      let msg = '上传失败'
+      try { msg = JSON.parse(xhr.responseText).error || msg } catch (e) {}
+      showToast(msg); return
+    }
+    let d
+    try { d = JSON.parse(xhr.responseText) } catch (e) { uploadUi(false); showToast('上传返回异常'); return }
+    uploadProgress(100, '已上传，正在加入节目单…')
+    await addMediaItem(d.path, name, type)
+    uploadUi(false)
+  }
+  xhr.onerror = () => { uploadXhr = null; uploadUi(false); showToast('上传中断，检查网络') }
+  xhr.onabort = () => { uploadXhr = null; uploadProgress(0, '已取消上传'); uploadUi(false); showToast('已取消上传') }
+  xhr.send(uploadFile)
+}
+/* ── 投递到电脑收件箱（对齐 v1.0 4733673）：只投递，不动节目单 ── */
+let inboxXhr = null
+function inboxUi (on, text) {
+  document.getElementById('inboxSendText').disabled = !!on
+  document.getElementById('inboxSendFile').disabled = !!on
+  document.getElementById('inboxProgressWrap').classList.toggle('on', !!on)
+  document.getElementById('inboxProgressText').classList.toggle('on', !!on)
+  if (text) document.getElementById('inboxProgressText').textContent = text
+}
+function inboxProgress (pct, text) {
+  document.getElementById('inboxProgressBar').style.width = Math.max(0, Math.min(100, pct)) + '%'
+  if (text) document.getElementById('inboxProgressText').textContent = text
+}
+async function inboxSendText () {
+  const el = document.getElementById('inboxText')
+  const text = el.value.trim()
+  if (!text) { showToast('先写点内容'); return }
+  let r
+  try {
+    r = await api('/api/inbox', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: text, from: '手机' }) })
+  } catch (e) { showToast('投递失败，检查网络'); return }
+  if (!r.ok) {
+    let msg = '投递失败'
+    try { msg = (await r.json()).error || msg } catch (e) {}
+    showToast(msg)
+    return
+  }
+  el.value = ''
+  showToast('已投递到电脑收件箱')
+}
+function inboxSendFile () {
+  const input = document.getElementById('inboxFile')
+  const f = input.files && input.files[0]
+  if (!f) { showToast('先选一个文件'); return }
+  if (f.size > 150 * 1024 * 1024) { showToast('文件超过 150MB'); return }
+  const xhr = new XMLHttpRequest()
+  inboxXhr = xhr
+  inboxUi(true, '准备投递…')
+  inboxProgress(0, '0%')
+  xhr.open('POST', '/api/inbox/upload?token=' + encodeURIComponent(token))
+  xhr.setRequestHeader('x-file-name', encodeURIComponent(f.name))
+  xhr.setRequestHeader('x-from', encodeURIComponent('手机'))
+  xhr.setRequestHeader('content-type', f.type || 'application/octet-stream')
+  xhr.upload.onprogress = ev => {
+    if (!ev.lengthComputable) return
+    const pct = ev.loaded / ev.total * 100
+    inboxProgress(pct, Math.round(pct) + '% · ' + (ev.loaded / 1024 / 1024).toFixed(1) + ' MB')
+  }
+  xhr.onload = () => {
+    inboxXhr = null
+    inboxUi(false)
+    if (xhr.status !== 200) {
+      let msg = '投递失败'
+      try { msg = JSON.parse(xhr.responseText).error || msg } catch (e) {}
+      showToast(msg)
+      return
+    }
+    inboxProgress(100, '已送达')
+    input.value = ''
+    showToast('已投递到电脑收件箱')
+  }
+  xhr.onerror = () => { inboxXhr = null; inboxUi(false); showToast('投递中断，检查网络') }
+  xhr.onabort = () => { inboxXhr = null; inboxProgress(0, '已取消'); inboxUi(false); showToast('已取消投递') }
+  xhr.send(f)
+}
+document.getElementById('inboxSendText').onclick = inboxSendText
+document.getElementById('inboxSendFile').onclick = inboxSendFile
+
+/* ── 二维码专用入口：PPT到收件箱 / PPT不到收件箱 / 上传 ── */
+function uploadToPath (path, file, onProgress, onUploaded) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', path + '?token=' + encodeURIComponent(token))
+    xhr.setRequestHeader('x-file-name', encodeURIComponent(file.name))
+    xhr.setRequestHeader('x-from', encodeURIComponent('手机'))
+    xhr.setRequestHeader('content-type', file.type || 'application/octet-stream')
+    xhr.upload.onprogress = ev => {
+      if (ev.lengthComputable) onProgress(ev.loaded / ev.total * 100, ev.loaded)
+    }
+    xhr.upload.onload = () => { if (onUploaded) onUploaded() }
+    xhr.onload = () => {
+      let d = {}
+      try { d = JSON.parse(xhr.responseText || '{}') } catch (e) {}
+      if (xhr.status === 200 && d && d.ok !== false) resolve(d)
+      else reject(new Error(d.error || ('上传失败（' + xhr.status + '）')))
+    }
+    xhr.onerror = () => reject(new Error('上传中断，检查网络'))
+    xhr.onabort = () => reject(new Error('已取消上传'))
+    xhr.send(file)
+  })
+}
+function uploadToInbox (file, onProgress) {
+  return uploadToPath('/api/inbox/upload', file, onProgress)
+}
+/* 「PPT不到收件箱」：直接上传到直放接口，服务端落临时目录后立即开始放映，全程不写收件箱 */
+function uploadToPptPlay (file, onProgress, onUploaded) {
+  return uploadToPath('/api/ppt/upload-play', file, onProgress, onUploaded)
+}
+function isPptName (name) { return /\.(ppt|pptx|pps|ppsx)$/i.test(String(name || '')) }
+function showModeProgress (key, text) {
+  const wrap = document.getElementById(key + 'ProgressWrap')
+  const bar = document.getElementById(key + 'ProgressBar')
+  const txt = document.getElementById(key + 'ProgressText')
+  if (wrap) wrap.classList.add('on')
+  if (txt) { txt.classList.add('on'); txt.textContent = text || '' }
+  return { bar, txt }
+}
+let pptInboxBusy = false
+async function sendPptInbox () {
+  const input = document.getElementById('pptInboxFile')
+  const btn = document.getElementById('pptInboxSend')
+  const f = input.files && input.files[0]
+  if (!f) { showToast('先选择一个 PPT 文件'); return }
+  if (!isPptName(f.name)) { showToast('请选择 PPT 文件（.ppt / .pptx / .pps / .ppsx）'); return }
+  if (f.size > 150 * 1024 * 1024) { showToast('文件超过 150MB'); return }
+  if (pptInboxBusy) return
+  pptInboxBusy = true; btn.disabled = true
+  const { bar, txt } = showModeProgress('pptInbox', '准备发送…')
+  if (bar) bar.style.width = '0%'
+  try {
+    await uploadToInbox(f, (pct, loaded) => {
+      if (bar) bar.style.width = Math.min(100, pct) + '%'
+      if (txt) txt.textContent = Math.round(pct) + '% · ' + (loaded / 1024 / 1024).toFixed(1) + ' MB'
+    })
+    if (bar) bar.style.width = '100%'
+    if (txt) txt.textContent = '已送达电脑收件箱'
+    input.value = ''
+    showToast('已发送到电脑收件箱')
+  } catch (e) {
+    if (txt) txt.textContent = '发送失败'
+    showToast(e.message || '发送失败')
+  } finally {
+    pptInboxBusy = false; btn.disabled = false
+  }
+}
+let pptPlayBusy = false
+async function startPptPlay () {
+  const input = document.getElementById('pptPlayFile')
+  const btn = document.getElementById('pptPlayStart')
+  const f = input.files && input.files[0]
+  if (!f) { showToast('先选择一个 PPT 文件'); return }
+  if (!isPptName(f.name)) { showToast('请选择 PPT 文件（.ppt / .pptx / .pps / .ppsx）'); return }
+  if (f.size > 150 * 1024 * 1024) { showToast('文件超过 150MB'); return }
+  if (pptPlayBusy) return
+  pptPlayBusy = true; btn.disabled = true
+  const { bar, txt } = showModeProgress('pptPlay', '准备上传…')
+  if (bar) bar.style.width = '0%'
+  try {
+    // 直传直放：服务端收到文件后直接开启后台 PPT 放映，不写入收件箱、不需要接收/保存
+    const pd = await uploadToPptPlay(f, (pct, loaded) => {
+      if (bar) bar.style.width = Math.min(100, pct) + '%'
+      if (txt) txt.textContent = Math.round(pct) + '% · ' + (loaded / 1024 / 1024).toFixed(1) + ' MB'
+    }, () => {
+      if (bar) bar.style.width = '100%'
+      if (txt) txt.textContent = '上传完成，后台正在开启 PPT 放映…'
+    })
+    if (!pd.ok) throw new Error(pd.error || '开始放映失败')
+    if (bar) bar.style.width = '100%'
+    if (txt) txt.textContent = '已上传，后台已开始放映（不进收件箱、不保存）'
+    input.value = ''
+    if (pd.state) updatePptUi(pd.state)
+    else await pollPpt()
+    showToast('已直接开始放映（不进收件箱、不保存）')
+  } catch (e) {
+    if (txt) txt.textContent = '放映失败'
+    showToast(e.message || '放映失败，检查网络')
+    await pollPpt()
+  } finally {
+    pptPlayBusy = false; btn.disabled = false
+  }
+}
+let uploadModeBusy = false
+async function sendUploadMode () {
+  const input = document.getElementById('uploadModeFile')
+  const btn = document.getElementById('uploadModeSend')
+  const f = input.files && input.files[0]
+  if (!f) { showToast('先选择一个文件'); return }
+  if (f.size > 150 * 1024 * 1024) { showToast('文件超过 150MB'); return }
+  if (uploadModeBusy) return
+  uploadModeBusy = true; btn.disabled = true
+  const { bar, txt } = showModeProgress('uploadMode', '准备上传…')
+  if (bar) bar.style.width = '0%'
+  try {
+    await uploadToInbox(f, (pct, loaded) => {
+      if (bar) bar.style.width = Math.min(100, pct) + '%'
+      if (txt) txt.textContent = Math.round(pct) + '% · ' + (loaded / 1024 / 1024).toFixed(1) + ' MB'
+    })
+    if (bar) bar.style.width = '100%'
+    if (txt) txt.textContent = '已送到电脑收件箱'
+    input.value = ''
+    showToast('已上传到电脑收件箱')
+  } catch (e) {
+    if (txt) txt.textContent = '上传失败'
+    showToast(e.message || '上传失败')
+  } finally {
+    uploadModeBusy = false; btn.disabled = false
+  }
+}
+const _piSend = document.getElementById('pptInboxSend')
+if (_piSend) _piSend.onclick = sendPptInbox
+const _ppStart = document.getElementById('pptPlayStart')
+if (_ppStart) _ppStart.onclick = startPptPlay
+const _upSend = document.getElementById('uploadModeSend')
+if (_upSend) _upSend.onclick = sendUploadMode
+
+/* ── 收件箱 PPT：保存到电脑 / 不保存直接播放 + 手机翻页控制 ── */
+async function loadPptInbox () {
+  const wrap = document.getElementById('pptInboxWrap')
+  const list = document.getElementById('pptInboxList')
+  if (!wrap || !list) return
+  try {
+    const r = await api('/api/inbox')
+    if (!r.ok) return
+    const d = await r.json()
+    const items = (d.items || []).filter(x => x.fileKind === 'ppt' && x.file)
+    if (!items.length) { wrap.style.display = 'none'; list.innerHTML = ''; return }
+    wrap.style.display = 'block'
+    list.innerHTML = items.map(it => {
+      const saved = it.status === 'accepted'
+      const playing = it.status === 'playing'
+      return '<div style="border:1px solid #26364a;border-radius:8px;padding:9px;margin-bottom:8px">' +
+        '<div style="font-size:13px;margin-bottom:6px">' + esc(it.name || 'PPT') +
+          (saved ? ' <span style="color:#7bd88f;font-size:11px">已保存</span>' : '') +
+          (playing ? ' <span style="color:#e8b96a;font-size:11px">放映中</span>' : '') + '</div>' +
+        '<div class="editor-actions" style="margin:0">' +
+        (saved
+          ? '<button class="gold" data-ppt-play="' + esc(it.id) + '">播放</button>'
+          : '<button class="gold" data-ppt-save="' + esc(it.id) + '">保存到电脑</button>' +
+            '<button data-ppt-play="' + esc(it.id) + '">不保存到电脑，直接播放</button>') +
+        '</div></div>'
+    }).join('')
+  } catch (e) {}
+}
+function updatePptUi (st) {
+  const playing = !!(st && st.playing)
+  const pos = st ? (st.position || 1) : 1
+  const total = st ? (st.total || '?') : '?'
+  const wasPlaying = pptLive.playing
+  if (playing) {
+    pptFlipReserveUntil = 0
+  } else if (wasPlaying) {
+    // 从「放映中」变为「未放映」：进入保护期，避免翻到最后一页/状态短暂为 false 时下一次点击直接翻节目单
+    pptFlipReserveUntil = Date.now() + PPT_RESUME_IDLE_MS
+  }
+  pptLive.playing = playing
+  pptLive.position = Number(pos) || 1
+  pptLive.total = Number(st && st.total) || 0
+  renderFlipPriority()
+  const box = document.getElementById('pptCtl')
+  const txt = document.getElementById('pptStateText')
+  if (box && txt) {
+    if (playing) {
+      box.style.display = 'flex'
+      txt.style.display = 'block'
+      txt.textContent = 'PPT 放映中：第 ' + pos + ' / ' + total + ' 页（手机可翻页）'
+    } else {
+      box.style.display = 'none'
+      txt.style.display = 'none'
+    }
+  }
+  const pick = document.getElementById('pptPlayPick')
+  const live = document.getElementById('pptPlayLive')
+  const pst = document.getElementById('pptPlayStatus')
+  if (pick && live) {
+    pick.style.display = playing ? 'none' : 'block'
+    live.style.display = playing ? 'block' : 'none'
+    if (playing && pst) pst.innerHTML = 'PPT 放映中：第 <b>' + pos + '</b> / ' + total + ' 页 · 不进收件箱、不保存'
+  }
+}
+async function pptControl (cmd) {
+  try {
+    const r = await api('/api/ppt/' + cmd, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })
+    const d = await r.json().catch(() => ({}))
+    if (!r.ok || d.ok === false) {
+      showToast('PPT 操作失败' + (d.error ? '：' + String(d.error).slice(0, 30) : ''))
+      if (cmd === 'next' || cmd === 'prev') pollPpt().catch(() => {})
+      return
+    }
+    if (d.state) updatePptUi(d.state)
+    if (cmd === 'end') {
+      // 明确点结束才立即交还节目单；翻到最后一页/状态抖动走保护期，避免连点误翻节目单
+      pptLive.playing = false
+      pptFlipReserveUntil = 0
+      showToast('已结束放映，临时文件已清理')
+      updatePptUi({ playing: false })
+      renderFlipPriority()
+      loadPptInbox()
+    }
+  } catch (e) { showToast('PPT 操作失败，检查网络') }
+}
+async function pollPpt () {
+  await fetchPptState()
+}
+/* 翻页前取一次最新 PPT 状态：返回 ok/state 以区分「状态读取失败」和「确实不在放映」。
+   读取失败时绝不能当成没放映去翻节目单（连点期间偶发请求失败会造成 PPT 中途跳节目单）。 */
+async function fetchPptState () {
+  if (!has('read')) return { ok: false, state: null }
+  try {
+    const r = await api('/api/ppt/state')
+    if (!r.ok) return { ok: false, state: null }
+    const d = await r.json()
+    if (d && d.ok && d.state) {
+      updatePptUi(d.state)
+      return { ok: true, state: d.state }
+    }
+  } catch (e) {}
+  return { ok: false, state: null }
+}
+/* 手机所有翻页入口统一走这里：PPT 放映中优先翻 PPT，PPT 结束并停手一段时间后才翻节目单。
+   - 已知 PPT 在放映：直接翻 PPT，不再额外查状态（连点更快，也避免状态查询失败误翻节目单）
+   - PPT 刚结束（含翻到最后一页自动退出 / 状态短暂为 false）：进入保护期，连点只提示不翻节目单
+   - 状态读取失败：只要 PPT 仍在放映或处于保护期，绝不回退去翻节目单
+   串行排队，连续快速点按按顺序逐页翻，不并发跳页。 */
+let flipChain = Promise.resolve()
+function flipSmart (dir) {
+  flipChain = flipChain.then(async () => {
+    const guardPptBounds = function (st) {
+      const pos = Number(st && st.position) || 1
+      const total = Number(st && st.total) || 0
+      if (dir === 'prev' && pos <= 1) { showToast('已是 PPT 第一页'); return true }
+      if (dir === 'next' && total > 0 && pos >= total) { showToast('已是 PPT 最后一页'); return true }
+      return false
+    }
+    if (pptLive.playing) {
+      if (guardPptBounds(pptLive)) return
+      await pptControl(dir === 'prev' ? 'prev' : 'next')
+      return
+    }
+    const got = await fetchPptState()
+    if (got.ok && got.state) {
+      if (got.state.playing) {
+        if (guardPptBounds(got.state)) return
+        await pptControl(dir === 'prev' ? 'prev' : 'next')
+        return
+      }
+      if (Date.now() < pptFlipReserveUntil) {
+        // 连点期间每点一下都续保护期：只要手指还在连续点，就不会跳到节目单/其他项；停手约 6 秒后才恢复
+        pptFlipReserveUntil = Date.now() + PPT_RESUME_IDLE_MS
+        renderFlipPriority()
+        showToast('PPT 已结束放映，停手几秒后自动恢复翻节目单')
+        return
+      }
+      if (!has('page')) return
+      await step(dir)
+      return
+    }
+    if (pptLive.playing || Date.now() < pptFlipReserveUntil) {
+      if (Date.now() < pptFlipReserveUntil) pptFlipReserveUntil = Date.now() + PPT_RESUME_IDLE_MS
+      renderFlipPriority()
+      showToast('PPT 状态读取失败，未翻节目单，请再点一次')
+      return
+    }
+    if (!has('page')) return
+    await step(dir)
+  }).catch(() => {})
+  return flipChain
+}
+document.getElementById('pptInboxList').addEventListener('click', async e => {
+  const b = e.target.closest('button')
+  if (!b) return
+  if (b.dataset.pptSave) {
+    b.disabled = true
+    try {
+      const r = await api('/api/ppt/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: b.dataset.pptSave }) })
+      const d = await r.json().catch(() => ({}))
+      if (!r.ok || !d.ok) { showToast('保存失败' + (d.error ? '：' + String(d.error).slice(0, 30) : '')); return }
+      showToast('已保存到电脑，可随时播放'); await loadPptInbox()
+    } catch (err) { showToast('保存失败，检查网络') } finally { b.disabled = false }
+  } else if (b.dataset.pptPlay) {
+    b.disabled = true
+    try {
+      const r = await api('/api/ppt/play', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: b.dataset.pptPlay }) })
+      const d = await r.json().catch(() => ({}))
+      if (!r.ok || !d.ok) { showToast('播放失败' + (d.error ? '：' + String(d.error).slice(0, 40) : '')); return }
+      showToast(d.temp ? '开始临时放映（不保存）' : '开始放映')
+      if (d.state) updatePptUi(d.state)
+      await loadPptInbox()
+    } catch (err) { showToast('播放失败，检查网络') } finally { b.disabled = false }
+  }
+})
+document.getElementById('pptPrev').onclick = () => pptControl('prev')
+document.getElementById('pptNext').onclick = () => pptControl('next')
+document.getElementById('pptEnd').onclick = () => pptControl('end')
+const _ppPrev = document.getElementById('pptPlayPrev')
+const _ppNext = document.getElementById('pptPlayNext')
+const _ppEnd = document.getElementById('pptPlayEnd')
+if (_ppPrev) _ppPrev.onclick = () => pptControl('prev')
+if (_ppNext) _ppNext.onclick = () => pptControl('next')
+if (_ppEnd) _ppEnd.onclick = () => pptControl('end')
+setInterval(() => { if (has('inbox') || role === 'local') loadPptInbox() }, 5000)
+setInterval(() => { pollPpt() }, 1500)
+loadPptInbox(); pollPpt()
+
+/* ── 电脑端发来的手机提醒（手机打开任意二维码入口都能收到） ── */
+let phoneNoticeId = ''
+const PHONE_ALERT_KEY = 'phoneAlertSound'
+let phoneAlertOn = true
+try { phoneAlertOn = localStorage.getItem(PHONE_ALERT_KEY) !== '0' } catch (e) {}
+let noticeAudioCtx = null
+let noticeAudioReady = false
+function updateAlertToggle () {
+  const btn = document.getElementById('alertToggle')
+  if (!btn) return
+  btn.textContent = phoneAlertOn ? '🔔 提醒音/震动：开' : '🔕 提醒音/震动：关'
+  btn.setAttribute('aria-pressed', phoneAlertOn ? 'true' : 'false')
+  btn.classList.toggle('off', !phoneAlertOn)
+}
+function unlockNoticeAudio () {
+  if (!phoneAlertOn) return null
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext
+    if (!AC) return null
+    if (!noticeAudioCtx) noticeAudioCtx = new AC()
+    if (noticeAudioCtx.state === 'suspended') {
+      noticeAudioCtx.resume().then(() => { noticeAudioReady = true }).catch(() => {})
+    } else if (noticeAudioCtx.state === 'running') {
+      noticeAudioReady = true
+    }
+    return noticeAudioCtx
+  } catch (e) { return null }
+}
+/** 新消息提示音：两声清脆铃音（不依赖外部音频文件；首次触摸/点击后解锁 AudioContext）。 */
+function playNoticeChime () {
+  const ctx = unlockNoticeAudio()
+  if (!ctx) return false
+  try {
+    const t0 = ctx.currentTime + 0.02
+    const notes = [[880, 0, 0.18], [1174.66, 0.2, 0.3]]
+    for (const [freq, delay, dur] of notes) {
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = 'sine'
+      osc.frequency.value = freq
+      gain.gain.setValueAtTime(0.0001, t0 + delay)
+      gain.gain.exponentialRampToValueAtTime(0.3, t0 + delay + 0.02)
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + delay + dur)
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+      osc.start(t0 + delay)
+      osc.stop(t0 + delay + dur + 0.03)
+    }
+    noticeAudioReady = true
+    return true
+  } catch (e) { return false }
+}
+/** 震动：安卓 Chrome 等支持 Vibration API 的手机会震；iPhone Safari 不支持震动，改用提示音。 */
+function vibrateNotice () {
+  if (!phoneAlertOn) return false
+  try {
+    if (navigator.vibrate) return navigator.vibrate([220, 80, 220, 80, 420])
+  } catch (e) {}
+  return false
+}
+function firePhoneAlert () {
+  if (!phoneAlertOn) return
+  const soundOk = playNoticeChime()
+  const vibOk = vibrateNotice()
+  if (!soundOk && !vibOk) showToast('电脑发来新消息：点顶部「提醒音/震动」可开启响铃')
+}
+function setPhoneAlert (on, toastText) {
+  phoneAlertOn = !!on
+  try { localStorage.setItem(PHONE_ALERT_KEY, phoneAlertOn ? '1' : '0') } catch (e) {}
+  updateAlertToggle()
+  if (phoneAlertOn) {
+    unlockNoticeAudio()
+    firePhoneAlert()
+  } else {
+    try { if (navigator.vibrate) navigator.vibrate(0) } catch (e) {}
+  }
+  if (toastText) showToast(toastText)
+}
+/* ── 电脑 ↔ 手机双向消息：手机可回复，电脑端「互联」窗口实时看到；电脑再发也能继续回 ── */
+let phoneChatMsgs = []
+let phoneChatSeenId = ''
+try { phoneChatSeenId = localStorage.getItem('phoneChatSeenId') || '' } catch (e) {}
+let phoneChatLoading = false
+let phoneChatSending = false
+function fmtChatClock (ts) {
+  const n = Number(ts) || 0
+  if (!n) return ''
+  const d = new Date(n)
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
+}
+function renderPhoneChat () {
+  const list = document.getElementById('phoneChatList')
+  if (list) {
+    list.textContent = ''
+    if (!phoneChatMsgs.length) {
+      const empty = document.createElement('div')
+      empty.className = 'chatEmpty'
+      empty.textContent = '还没有消息：电脑端在「互联」里发消息，这里就能收到并回复'
+      list.appendChild(empty)
+    } else {
+      for (const m of phoneChatMsgs) {
+        const row = document.createElement('div')
+        row.className = 'chatMsg ' + (m.from === 'phone' ? 'phone' : 'pc')
+        const meta = document.createElement('div')
+        meta.className = 'cmMeta'
+        meta.textContent = (m.from === 'phone' ? '手机' : '电脑') + (m.ts ? ' · ' + fmtChatClock(m.ts) : '')
+        const body = document.createElement('div')
+        body.textContent = String(m.text || '')
+        row.appendChild(meta)
+        row.appendChild(body)
+        list.appendChild(row)
+      }
+    }
+  }
+  const latestPc = [...phoneChatMsgs].reverse().find(m => m && m.from === 'pc')
+  const btn = document.getElementById('phoneChatBtn')
+  const panelOpen = document.getElementById('phoneChatPanel')?.classList.contains('on')
+  if (btn) {
+    const unread = !!latestPc && String(latestPc.id) !== phoneChatSeenId && !panelOpen
+    btn.textContent = unread ? '💬 消息 •' : '💬 消息'
+    btn.classList.toggle('dot', unread)
+  }
+}
+function markPhoneChatSeen () {
+  const latestPc = [...phoneChatMsgs].reverse().find(m => m && m.from === 'pc')
+  if (!latestPc) return
+  phoneChatSeenId = String(latestPc.id)
+  try { localStorage.setItem('phoneChatSeenId', phoneChatSeenId) } catch (e) {}
+}
+async function loadPhoneChat () {
+  if (phoneChatLoading) return
+  phoneChatLoading = true
+  try {
+    const r = await api('/api/phone/chat')
+    if (!r.ok) return
+    const d = await r.json()
+    if (d && Array.isArray(d.messages)) {
+      phoneChatMsgs = d.messages
+      renderPhoneChat()
+    }
+  } catch (e) {} finally { phoneChatLoading = false }
+}
+async function sendPhoneChat () {
+  const inp = document.getElementById('phoneChatInput')
+  const btn = document.getElementById('phoneChatSend')
+  const text = (inp?.value || '').trim()
+  if (!text) { showToast('先输入要回复的内容'); return }
+  if (phoneChatSending) return
+  phoneChatSending = true
+  if (btn) btn.disabled = true
+  try {
+    const r = await api('/api/phone/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text }),
+    })
+    if (!r.ok) {
+      const t = await r.text().catch(() => '')
+      showToast('回复失败 ' + t.slice(0, 60))
+      return
+    }
+    const d = await r.json().catch(() => null)
+    if (inp) inp.value = ''
+    if (d && d.message) {
+      phoneChatMsgs.push(d.message)
+      renderPhoneChat()
+    }
+    showToast('已回复电脑')
+    const pn = document.getElementById('phoneNotice')
+    if (pn) pn.classList.remove('on')
+    try { if (phoneNoticeId) localStorage.setItem('phoneNoticeDismissed', phoneNoticeId) } catch (e) {}
+    await loadPhoneChat()
+  } catch (e) {
+    showToast('回复失败，请检查网络')
+  } finally {
+    phoneChatSending = false
+    if (btn) btn.disabled = false
+  }
+}
+function openPhoneChat () {
+  const panel = document.getElementById('phoneChatPanel')
+  if (!panel) return
+  panel.classList.add('on')
+  markPhoneChatSeen()
+  renderPhoneChat()
+  void loadPhoneChat()
+  setTimeout(() => {
+    const inp = document.getElementById('phoneChatInput')
+    if (inp) inp.focus()
+  }, 60)
+}
+function closePhoneChat () {
+  document.getElementById('phoneChatPanel')?.classList.remove('on')
+  renderPhoneChat()
+}
+async function pollPhoneNotice () {
+  try {
+    const r = await api('/api/phone/notice')
+    if (!r.ok) return
+    const d = await r.json()
+    const n = d && d.notice
+    if (!n || !n.id || !n.text) return
+    if (String(n.id) === phoneNoticeId) return
+    phoneNoticeId = String(n.id)
+    try {
+      if (localStorage.getItem('phoneNoticeDismissed') === phoneNoticeId) return
+    } catch (e) {}
+    const ts = Number(n.ts) || 0
+    if (ts && Date.now() - ts > 30 * 60 * 1000) return
+    document.getElementById('phoneNoticeText').textContent = String(n.text)
+    document.getElementById('phoneNotice').classList.add('on')
+    firePhoneAlert()
+    void loadPhoneChat()
+  } catch (e) {}
+}
+renderPhoneChat()
+const _chatBtn = document.getElementById('phoneChatBtn')
+if (_chatBtn) _chatBtn.onclick = openPhoneChat
+const _chatClose = document.getElementById('phoneChatClose')
+if (_chatClose) _chatClose.onclick = closePhoneChat
+const _chatSend = document.getElementById('phoneChatSend')
+if (_chatSend) _chatSend.onclick = sendPhoneChat
+const _chatInput = document.getElementById('phoneChatInput')
+if (_chatInput) _chatInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); void sendPhoneChat() } })
+const _chatPanel = document.getElementById('phoneChatPanel')
+if (_chatPanel) _chatPanel.addEventListener('click', (e) => { if (e.target === _chatPanel) closePhoneChat() })
+updateAlertToggle()
+const _alertToggle = document.getElementById('alertToggle')
+if (_alertToggle) _alertToggle.onclick = () => {
+  if (!phoneAlertOn) setPhoneAlert(true, '已开启：电脑发来消息会响铃并震动')
+  else setPhoneAlert(false, '已关闭提醒音和震动')
+}
+const _pnSound = document.getElementById('phoneNoticeSound')
+if (_pnSound) _pnSound.onclick = () => {
+  if (!phoneAlertOn) setPhoneAlert(true)
+  else {
+    unlockNoticeAudio()
+    firePhoneAlert()
+  }
+}
+const _pnReply = document.getElementById('phoneNoticeReply')
+if (_pnReply) _pnReply.onclick = openPhoneChat
+const _pnClose = document.getElementById('phoneNoticeClose')
+if (_pnClose) _pnClose.onclick = () => {
+  document.getElementById('phoneNotice').classList.remove('on')
+  try { if (phoneNoticeId) localStorage.setItem('phoneNoticeDismissed', phoneNoticeId) } catch (e) {}
+}
+/* 手机浏览器要求先有一次用户触摸才能出声/震动：任意触摸/点击后解锁音频，不额外挡操作 */
+document.addEventListener('pointerdown', () => { if (phoneAlertOn) unlockNoticeAudio() }, { passive: true })
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    if (phoneAlertOn) unlockNoticeAudio()
+    pollPhoneNotice()
+    void loadPhoneChat()
+  }
+})
+pollPhoneNotice()
+void loadPhoneChat()
+setInterval(() => { void pollPhoneNotice(); void loadPhoneChat() }, 2500)
+setInterval(loadProgramBg, 3000)
+
+document.getElementById('fileInput').onchange = e => {
+  uploadFile = e.target.files && e.target.files[0] || null
+  if (uploadFile && !document.getElementById('mediaName').value) {
+    document.getElementById('mediaName').value = uploadFile.name.replace(/\.\w+$/, '')
+  }
+}
+document.getElementById('uploadBtn').onclick = uploadAndAdd
+document.getElementById('cancelUpload').onclick = () => { if (uploadXhr) uploadXhr.abort() }
+
+document.getElementById('prev').onclick = () => flipSmart('prev')
+document.getElementById('next').onclick = () => flipSmart('next')
+const _pagePrev = document.getElementById('pagePrev')
+const _pageNext = document.getElementById('pageNext')
+if (_pagePrev) _pagePrev.onclick = () => flipSmart('prev')
+if (_pageNext) _pageNext.onclick = () => flipSmart('next')
+const _fullPrev = document.getElementById('fullPrev')
+const _fullNext = document.getElementById('fullNext')
+if (_fullPrev) _fullPrev.onclick = () => flipSmart('prev')
+if (_fullNext) _fullNext.onclick = () => flipSmart('next')
+document.getElementById('show').onclick = pushItem
+document.getElementById('edit').onclick = openEditor
+document.getElementById('blackScreen').onclick = blackScreen
+document.getElementById('restoreDisplay').onclick = restoreDisplay
+document.getElementById('sendNotice').onclick = sendNotice
+document.getElementById('clearNotice').onclick = clearNotice
+document.getElementById('cancelEdit').onclick = async () => { await releaseLock(); closeEditor() }
+document.getElementById('closeEdit').onclick = async () => { await releaseLock(); closeEditor() }
+document.getElementById('saveItem').onclick = saveItem
+document.getElementById('itemName').ondblclick = openEditor
+document.getElementById('currentText').ondblclick = openEditor
+document.getElementById('addSong').onclick = () => openAddPanel('song')
+document.getElementById('addBible').onclick = () => openAddPanel('bible')
+document.getElementById('addText').onclick = () => openAddPanel('text')
+document.getElementById('copyItem').onclick = copyCurrent
+document.getElementById('addMusic').onchange = e => {
+  const opt = e.target.options[e.target.selectedIndex]
+  if (e.target.value && opt && !document.getElementById('addName').value) {
+    document.getElementById('addName').value = opt.dataset.title || ''
+  }
+}
+document.getElementById('closeAdd').onclick = closeAddPanel
+document.getElementById('cancelAdd').onclick = closeAddPanel
+document.getElementById('saveAdd').onclick = addTextItem
+document.getElementById('undoBtn').onclick = undoPlan
+document.getElementById('refreshAudit').onclick = () => loadAudit().catch(() => {})
+document.getElementById('moveUp').onclick = () => moveCurrent(-1)
+document.getElementById('moveDown').onclick = () => moveCurrent(1)
+document.getElementById('deleteItem').onclick = deleteCurrent
+document.getElementById('medPlay').onclick = () => mediaAction(media && media.actualPlaying ? 'pause' : 'play')
+document.getElementById('medStop').onclick = () => mediaAction('stop')
+document.getElementById('medSeek').oninput = e => {
+  mediaDragging = true
+  const dur = media && Number(media.duration) || 0
+  const cur = dur ? (Number(e.target.value) / 1000 * dur) : 0
+  document.getElementById('mediaTime').textContent = dur ? (fmtTime(cur) + ' / ' + fmtTime(dur)) : ('已播放 ' + fmtTime(cur))
+}
+document.getElementById('medSeek').onchange = async e => {
+  const dur = media && Number(media.duration) || 0
+  mediaDragging = false
+  if (!dur) { showToast('等投屏页读出时长后再拖动'); return }
+  await mediaAction('seek', { t: Number(e.target.value) / 1000 * dur, playing: true })
+}
+document.getElementById('medVol').oninput = e => { document.getElementById('medVolText').textContent = e.target.value + '%' }
+document.getElementById('medVol').onchange = e => mediaAction('volume', { volume: Number(e.target.value) / 100 })
+
+/* ── 蓝牙翻页笔（对齐 480caa0）──
+   翻页笔在手机系统里就是一个外接键盘，发 PageUp/PageDown/方向键/空格/回车。
+   ⛔ 浏览器拿不到手机音量键，「音量键式」翻页笔在网页里无效，必须键盘类（蓝牙或 OTG）。
+   焦点在输入框不拦，否则打字会被翻页打断；没有 page 能力也 preventDefault，
+   否则按键会让页面乱滚（这是 v1.0 修掉的老毛病）。 */
+let lastKeyStep = 0
+const MOBILE_STEP_KEYS = {
+  PageDown: 'next', ArrowRight: 'next', ArrowDown: 'next', ' ': 'next', Enter: 'next',
+  PageUp: 'prev', ArrowLeft: 'prev', ArrowUp: 'prev', Backspace: 'prev'
+}
+function isTyping (el) {
+  if (!el) return false
+  const tag = (el.tagName || '').toLowerCase()
+  return tag === 'input' || tag === 'textarea' || tag === 'select' || el.isContentEditable === true
+}
+document.addEventListener('keydown', e => {
+  const dir = MOBILE_STEP_KEYS[e.key]
+  if (!dir) return
+  if (e.ctrlKey || e.metaKey || e.altKey) return
+  if (isTyping(e.target)) return
+  e.preventDefault()
+  /* PPT 放映中，拥有大屏权限的页面（如 /mr pptPlay）即使没有 page 能力，也允许翻页笔翻 PPT */
+  if (!has('page') && !(pptLive.playing && has('screen'))) return
+  const now = Date.now()
+  if (now - lastKeyStep < 120) return
+  lastKeyStep = now
+  flipSmart(dir).catch(() => {})
+})
+
+function resumeRefresh () {
+  if (document.visibilityState && document.visibilityState !== 'visible') return
+  loadPlan().catch(() => {})
+  loadState().catch(() => {})
+  refreshLockInfo().catch(() => {})
+  pollPpt().catch(() => {})
+}
+document.addEventListener('visibilitychange', resumeRefresh)
+window.addEventListener('focus', resumeRefresh)
+window.addEventListener('online', resumeRefresh)
+; (async () => {
+  await loadWho(); await loadPlan(); await loadState(); refreshLockInfo(); connectStream(); updateUndoInfo(); loadAudit()
+  setInterval(() => { loadState().catch(() => {}); refreshLockInfo().catch(() => {}) }, 3000)
+  setInterval(() => { loadPlan().catch(() => {}) }, 15000)
+  setInterval(() => { loadMedia().catch(() => {}) }, 1200)
+  setInterval(() => { loadAudit().catch(() => {}) }, 15000)
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+[package]
+name = "hc-core-svc"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "hc-core.exe：装 AppCore + hc-store，监听 IPC，广播 Event，负责持久化"
+
+[[bin]]
+name = "hc-core-svc"
+path = "src/main.rs"
+
+[dependencies]
+hc-core.workspace = true
+hc-store.workspace = true
+hc-model.workspace = true
+hc-ipc.workspace = true
+hc-import.workspace = true
+hc-base.workspace = true
+hc-media.workspace = true
+hc-library.workspace = true
+image.workspace = true
+tokio.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

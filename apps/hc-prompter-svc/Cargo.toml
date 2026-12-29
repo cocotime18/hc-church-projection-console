@@ -1,0 +1,18 @@
+[package]
+name = "hc-prompter-svc"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "hc-prompter.exe：HDMI 第二外接显示器提词屏窗口（独立于主投影窗，只跟提词器独立稿/独立翻页）"
+
+[[bin]]
+name = "hc-prompter-svc"
+path = "src/main.rs"
+
+[dependencies]
+hc-display.workspace = true
+hc-base.workspace = true
+
+[lints]
+workspace = true

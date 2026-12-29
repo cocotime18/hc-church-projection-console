@@ -1,0 +1,19 @@
+{
+  "id": "advent-blue",
+  "name": "将临期 · 清晨蓝",
+  "version": 1,
+  "palette": ["#0b2a4a", "#2f6fed", "#dbe9ff", "#f7f9fc", "#c9a24a"],
+  "typography": {
+    "title": "思源宋体 / 江西拙楷",
+    "body": "思源黑体",
+    "titleSize": 96,
+    "safeArea": { "top": 120, "bottom": 120, "left": 96, "right": 96 }
+  },
+  "composition": ["中心留白", "上方标题", "下方经文或时间", "烛光在右侧"],
+  "lighting": ["清晨侧光", "柔和体积光", "低对比"],
+  "texture": ["纸纹", "细腻颗粒", "不要强霓虹"],
+  "negative": ["卡通", "赛博朋克", "过度金光", "低分辨率", "乱码文字", "水印"],
+  "ratios": ["16:9", "9:16", "1:1"],
+  "references": [],
+  "notes": "将临期第一至第四主日；紫/蓝两套可扩展。"
+}

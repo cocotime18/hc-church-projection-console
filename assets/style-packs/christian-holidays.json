@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "updatedAt": "2026-12-09T00:00:00+08:00",
+  "note": "基督教常见节日/场景包索引。AI 生成时必须带 holiday + stylePack；素材先 review，不自动上屏。",
+  "holidays": [
+    {
+      "id": "advent",
+      "label": "将临期",
+      "season": "圣诞前四周",
+      "palette": ["#0b2a4a", "#2f6fed", "#dbe9ff", "#c9a24a"],
+      "motifs": ["烛光", "旷野", "晨光", "紫/蓝布"],
+      "avoid": ["商业圣诞老人", "夸张霓虹", "恐怖暗黑"],
+      "outputs": ["16:9 海报", "9:16 手机图", "10–15 秒循环背景"],
+      "stylePack": "advent-blue"
+    },
+    {
+      "id": "christmas",
+      "label": "圣诞",
+      "season": "12月",
+      "palette": ["#0b1f33", "#c9a24a", "#f5e6c8", "#ffffff"],
+      "motifs": ["马槽", "星光", "冬夜", "暖金"],
+      "avoid": ["纯商业红绿", "卡通麋鹿", "过度金光"],
+      "outputs": ["16:9 海报", "9:16 手机图", "10–15 秒循环背景"],
+      "stylePack": "christian-base"
+    },
+    {
+      "id": "good-friday",
+      "label": "受难日",
+      "season": "复活节前周五",
+      "palette": ["#1a1a1a", "#5b2c2c", "#b9a48a", "#e8e2d6"],
+      "motifs": ["十字架", "荆棘", "幔子", "暗色石墙"],
+      "avoid": ["血腥", "猎奇", "夸张火焰"],
+      "outputs": ["16:9 海报", "9:16 手机图"],
+      "stylePack": "christian-base"
+    },
+    {
+      "id": "easter",
+      "label": "复活节",
+      "season": "春分月圆后首主日",
+      "palette": ["#f7f9fc", "#dbe9ff", "#c9a24a", "#7fb77e"],
+      "motifs": ["空墓", "晨光", "百合", "白石"],
+      "avoid": ["兔子和彩蛋当主体", "俗艳高饱和"],
+      "outputs": ["16:9 海报", "9:16 手机图", "10–15 秒循环背景"],
+      "stylePack": "christian-base"
+    },
+    {
+      "id": "palm-sunday",
+      "label": "棕枝主日",
+      "season": "复活节前主日",
+      "palette": ["#3f5d3a", "#c9a24a", "#f2ead8", "#ffffff"],
+      "motifs": ["棕枝", "城门", "驴驹", "石路"],
+      "avoid": ["把棕枝做成热带装饰"],
+      "outputs": ["16:9 海报", "9:16 手机图"],
+      "stylePack": "christian-base"
+    },
+    {
+      "id": "pentecost",
+      "label": "五旬节",
+      "season": "复活节后五十天",
+      "palette": ["#8c2f1f", "#e07a2f", "#f5d6a0", "#ffffff"],
+      "motifs": ["火焰", "风", "红/金", "聚集"],
+      "avoid": ["火灾现场", "爆炸", "恐怖"],
+      "outputs": ["16:9 海报", "9:16 手机图", "10–15 秒循环背景"],
+      "stylePack": "christian-base"
+    },
+    {
+      "id": "thanksgiving",
+      "label": "感恩节",
+      "season": "11月",
+      "palette": ["#6b4a2f", "#c9a24a", "#e8d6b8", "#f7f2e8"],
+      "motifs": ["麦穗", "果实", "暖木色", "桌布"],
+      "avoid": ["丰收崇拜", "过度食物堆叠"],
+      "outputs": ["16:9 海报", "9:16 手机图"],
+      "stylePack": "christian-base"
+    },
+    {
+      "id": "new-year",
+      "label": "新年",
+      "season": "1月",
+      "palette": ["#0b2a4a", "#2f6fed", "#f5e6c8", "#ffffff"],
+      "motifs": ["日出", "门", "雪", "日历"],
+      "avoid": ["生肖迷信元素", "烟花轰炸"],
+      "outputs": ["16:9 海报", "9:16 手机图", "10–15 秒循环背景"],
+      "stylePack": "christian-base"
+    },
+    {
+      "id": "communion",
+      "label": "圣餐",
+      "season": "常设",
+      "palette": ["#4a2f2a", "#c9a24a", "#f2ead8", "#ffffff"],
+      "motifs": ["饼", "杯", "麻布", "烛"],
+      "avoid": ["特写猎奇", "血腥"],
+      "outputs": ["16:9 海报", "9:16 手机图"],
+      "stylePack": "christian-base"
+    },
+    {
+      "id": "baptism",
+      "label": "洗礼",
+      "season": "常设",
+      "palette": ["#2f6fed", "#dbe9ff", "#ffffff", "#c9a24a"],
+      "motifs": ["水", "光", "白布", "手"],
+      "avoid": ["真实人物未授权", "暴露"],
+      "outputs": ["16:9 海报", "9:16 手机图"],
+      "stylePack": "christian-base"
+    },
+    {
+      "id": "wedding",
+      "label": "婚礼",
+      "season": "常设",
+      "palette": ["#f7f2e8", "#c9a24a", "#e8d6b8", "#ffffff"],
+      "motifs": ["花", "戒指", "光", "拱门"],
+      "avoid": ["真实新人未授权", "过度奢华"],
+      "outputs": ["16:9 海报", "9:16 手机图"],
+      "stylePack": "christian-base"
+    },
+    {
+      "id": "memorial",
+      "label": "追思",
+      "season": "常设",
+      "palette": ["#f7f9fc", "#b9c3d1", "#e8e2d6", "#ffffff"],
+      "motifs": ["白花", "光", "空椅", "麻布"],
+      "avoid": ["真实遗像未授权", "恐怖", "过度悲伤"],
+      "outputs": ["16:9 海报", "9:16 手机图"],
+      "stylePack": "christian-base"
+    }
+  ]
+}

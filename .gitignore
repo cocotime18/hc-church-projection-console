@@ -1,0 +1,42 @@
+# 构建产物与依赖
+/target/
+/dist/
+/node_modules/
+/console-web/node_modules/
+/console-web/dist/
+/logs/
+*.tmp
+*.log
+/.refs/
+
+# 本地运行数据与第三方/个人素材（默认不进入源码仓库）
+/data/*
+/content/*
+!/content/README.md
+/assets/*
+!/assets/logo.png
+!/assets/logo-full.png
+!/assets/app.ico
+!/assets/app-white-round.ico
+!/assets/app-white-round-256.png
+!/assets/mobile-icon-192.png
+!/assets/mobile-icon-512.png
+!/assets/fonts/
+!/assets/icons/
+!/assets/style-packs/
+/console-web/public/content
+/console-web/public/assets
+
+# 测试夹具与历史金样（可能含本机路径/真实内容，按需在本地生成）
+/tests/fixtures/old-data/
+/tests/golden/stage/
+/docs/internal/
+
+# 本地密钥与配置
+.env
+.env.*
+*.key
+*.p12
+*.pfx
+id_rsa*
+*.secret

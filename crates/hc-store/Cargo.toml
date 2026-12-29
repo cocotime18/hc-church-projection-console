@@ -1,0 +1,17 @@
+[package]
+name = "hc-store"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "文件读写：data/ JSON 原子写、备份、场次、只读 sqlite"
+
+[dependencies]
+hc-base.workspace = true
+hc-model.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rusqlite.workspace = true
+
+[lints]
+workspace = true

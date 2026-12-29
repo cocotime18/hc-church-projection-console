@@ -1,0 +1,41 @@
+[package]
+name = "hc-console-ui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "HC投影控制台 v1.1 控制台界面宿主：Tauri 2 壳（WebView2 + console-web 前端）+ IPC 桥接 core（bin: hc-console-ui-svc.exe）"
+
+[lib]
+name = "hc_console_ui"
+path = "src/lib.rs"
+
+[[bin]]
+name = "hc-console-ui-svc"
+path = "src/main.rs"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[dependencies]
+hc-ipc.workspace = true
+hc-base.workspace = true
+hc-model.workspace = true
+hc-media.workspace = true
+hc-stage.workspace = true
+hc-win.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+image.workspace = true
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-dialog = "2"
+# A11（W9c）：版本更新解包（update.rs 的 update_stage）
+zip.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[lints]
+workspace = true

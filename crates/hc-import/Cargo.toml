@@ -1,0 +1,17 @@
+[package]
+name = "hc-import"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "pect / pcast / PC 场次导入导出、PPTX、长图"
+
+[dependencies]
+hc-base.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+zip.workspace = true
+image.workspace = true
+
+[lints]
+workspace = true

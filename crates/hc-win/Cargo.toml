@@ -1,0 +1,15 @@
+[package]
+name = "hc-win"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Win32 窗口基座：DPI / 多屏 / 分层 / 热键 / 剪贴板 / 文件框 / 单实例"
+
+[dependencies]
+hc-base.workspace = true
+windows.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

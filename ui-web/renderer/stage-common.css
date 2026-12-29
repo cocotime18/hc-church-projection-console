@@ -1,0 +1,19 @@
+/* 控制台预览和投屏页共用的舞台文字/图片规则。
+   这两个页面是独立渲染的；把最容易分叉的规则放在这里，两边都加载。
+   文件必须在各自的 <style> 之后引入，保证它是最终生效的一份。 */
+.layer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:flex-end;padding:0 7% 12%;text-align:center;z-index:2}
+.layer.mid-pos{justify-content:center;padding-bottom:0}
+.layer.free{display:block;padding:0;text-align:left}
+.layer.free .fb{position:absolute;line-height:1.25;white-space:pre-wrap;word-break:break-word;
+  text-shadow:0 3px 12px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.95)}
+.layer.free .fb.fbimg{line-height:0;text-shadow:none;background:none}
+.layer.free .fb.fbimg img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;
+  -webkit-user-drag:none;user-select:none}
+.ovl{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.ovl img{position:absolute;object-fit:contain;pointer-events:none}
+#bgImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;z-index:0}
+.ln{color:#fff;font-weight:700;line-height:1.36;font-size:calc(var(--fsr,9) * 1cqw);max-width:94%;
+  word-break:normal;overflow-wrap:break-word;hyphens:none;
+  text-shadow:0 3px 12px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.95);padding:.02em .1em}
+.ln.big-title{font-size:calc(var(--fsr,9) * 1.1cqw);letter-spacing:.02em;font-weight:400}

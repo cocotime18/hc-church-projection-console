@@ -1,0 +1,16 @@
+[package]
+name = "hc-base"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "地基：路径 / 原子写 / 日志 / 错误 / ID / 配置常量（无内部依赖）"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+time.workspace = true
+
+[lints]
+workspace = true

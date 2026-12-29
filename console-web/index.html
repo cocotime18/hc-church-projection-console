@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>投屏控制台v1.1</title>
+<!-- 6.3 原版样式（不手改；/styles/ 在 public 下，@font-face 的 ../content/... 落在 public/content 连接点） -->
+<link rel="stylesheet" href="/styles/console.css">
+<link rel="stylesheet" href="/styles/stage-common.css">
+</head>
+<body>
+<div id="app"></div>
+<!-- 6.3 vendor：二维码生成（MIT，qrcode-generator；手机入口 HpDlg 用 window.qrcode） -->
+<script src="/vendor/qrcode.js"></script>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

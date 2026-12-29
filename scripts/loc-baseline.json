@@ -1,0 +1,23 @@
+{
+  "crates/hc-service": 6042,
+  "crates/hc-ocr": 1034,
+  "apps/hc-ocr-cli": 235,
+  "apps/hc-supervisor": 2369,
+  "apps/hc-media-svc": 972,
+  "crates/hc-model": 1253,
+  "crates/hc-store": 202,
+  "crates/hc-library": 1491,
+  "apps/hc-core-svc": 2218,
+  "apps/hc-console-ui": 26,
+  "apps/hc-display-svc": 272,
+  "crates/hc-display": 1389,
+  "apps/hc-service-svc": 865,
+  "crates/hc-media": 2456,
+  "crates/hc-base": 587,
+  "crates/hc-core": 4544,
+  "crates/hc-ipc": 634,
+  "crates/hc-win": 539,
+  "apps/hc-prompter-svc": 107,
+  "crates/hc-import": 1779,
+  "crates/hc-stage": 3111
+}

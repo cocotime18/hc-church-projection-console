@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HC 投影 · 投屏</title>
+<style>
+  html,body{margin:0;height:100%;background:#05070c;color:#f3ead8;overflow:hidden;font-family:"Noto Serif SC","Songti SC","SimSun",serif}
+  #stage{position:absolute;left:0;top:0;right:0;bottom:0;display:none;align-items:center;justify-content:center;text-align:center;padding:2vw;box-sizing:border-box}
+  #stage img{max-width:100%;max-height:100%}
+  #black{position:absolute;left:0;top:0;right:0;bottom:0;background:#000;display:none}
+  #notice{position:absolute;left:0;right:0;bottom:4vh;display:none;text-align:center;font-size:3.2vw;color:#ffe9b0;text-shadow:0 2px 14px rgba(0,0,0,.9);padding:0 4vw}
+  #wait{position:absolute;left:0;top:45%;width:100%;text-align:center;font-size:2.6vw;opacity:.55}
+  #vid,#aud{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#000;display:none}
+  #aud{display:none}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<video id="vid" playsinline></video>
+<audio id="aud"></audio>
+<div id="black"></div>
+<div id="notice"></div>
+<div id="wait">等待投屏…</div>
+<script>
+(function(){
+  var q = location.search.replace(/^\?/, '').split('&'), token = '';
+  for (var i = 0; i < q.length; i++) { var kv = q[i].split('='); if (kv[0] === 'token') token = decodeURIComponent(kv[1] || ''); }
+  var lastSeq = 0, curSrc = '', got = false, timer = null;
+  var stage = document.getElementById('stage'), black = document.getElementById('black'),
+      notice = document.getElementById('notice'), wait = document.getElementById('wait'),
+      vid = document.getElementById('vid'), aud = document.getElementById('aud');
+  function el(id){ return document.getElementById(id); }
+  function apply(body){
+    if (!body || typeof body !== 'object') return;
+    got = true; wait.style.display = 'none';
+    var txt = body.notice ? String(body.notice) : '';
+    if (txt) { notice.textContent = txt; notice.style.display = 'block'; }
+    else { notice.style.display = 'none'; }
+    if (body.black) { black.style.display = 'block'; stage.style.display = 'none'; vid.style.display = 'none'; aud.style.display = 'none'; vid.pause(); aud.pause(); curSrc = ''; return; }
+    black.style.display = 'none';
+    if (typeof body.html === 'string' && body.html) { stage.innerHTML = body.html; stage.style.display = 'flex'; }
+    else if (body.video && body.video.src) { stage.style.display = 'none'; }
+    var v = body.video;
+    if (v && v.src) {
+      var player = v.audio ? aud : vid, other = v.audio ? vid : aud, isNew = (curSrc !== v.src);
+      if (isNew) { other.pause(); other.removeAttribute('src'); curSrc = v.src; player.src = v.src; player.load(); }
+      player.style.display = v.audio ? 'none' : 'block';
+      if (!v.audio) { vid.style.display = 'block'; aud.style.display = 'none'; }
+      else { vid.style.display = 'none'; }
+      player.loop = !!v.loop;
+      var vol = (v.volume == null) ? 1 : Number(v.volume);
+      try { player.volume = Math.max(0, Math.min(1, vol)); } catch (e) {}
+      if (typeof v.t === 'number' && Math.abs((player.currentTime || 0) - v.t) > 1.5) { try { player.currentTime = v.t; } catch (e) {} }
+      if (v.playing !== false) { var p = player.play(); if (p && p['catch']) p['catch'](function(){}); } else { player.pause(); }
+    } else { vid.style.display = 'none'; aud.style.display = 'none'; vid.pause(); aud.pause(); curSrc = ''; }
+  }
+  function poll(){
+    if (timer) clearTimeout(timer);
+    var x = new XMLHttpRequest();
+    x.open('GET', '/api/display' + (token ? ('?token=' + encodeURIComponent(token)) : ''), true);
+    x.timeout = 4000;
+    x.onreadystatechange = function(){
+      if (x.readyState !== 4) return;
+      try {
+        if (x.status === 200) {
+          var r = JSON.parse(x.responseText), p = r && r.payload;
+          if (p && p.protocol === 'stage.v1' && p.payload && typeof p.payload === 'object') {
+            var seq = Number(p.seq) || 0;
+            if (seq > lastSeq) { lastSeq = seq; apply(p.payload); }
+          } else if (p && typeof p === 'object') { apply(p); }
+        }
+      } catch (e) {}
+      timer = setTimeout(poll, got ? 1000 : 1500);
+    };
+    x.ontimeout = function(){ timer = setTimeout(poll, 1500); };
+    x.onerror = function(){ timer = setTimeout(poll, 1500); };
+    try { x.send(); } catch (e) { timer = setTimeout(poll, 1500); }
+  }
+  poll();
+})();
+</script>
+</body>
+</html>

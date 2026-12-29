@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "W2 最小权限：主窗只开 core 命令（app 自定义命令不需 ACL）与 core://push 事件监听（core:default）；W7 加 dialog:default（导出保存框 / 导入打开框）；P2-1 加 set-webview-zoom（界面字号缩放）",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "dialog:default",
+    "core:window:allow-start-dragging",
+    "core:webview:allow-set-webview-zoom"
+  ]
+}

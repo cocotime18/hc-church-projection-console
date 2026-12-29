@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>来宾投屏 · 中控接收</title>
+<style>
+:root{--bg:#080b11;--line:#253044;--text:#edf1f8;--muted:#8b97ab;--gold:#e8b96a;--green:#61d6a2;--red:#ff8877}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#05070b;color:var(--text);font-family:"Microsoft YaHei",system-ui,sans-serif}
+body{display:flex;align-items:center;justify-content:center;overflow:hidden}
+#empty{max-width:660px;padding:30px;text-align:center}
+#empty h1{font-size:28px;margin:0 0 10px;font-weight:600}
+#empty p{font-size:13px;color:var(--muted);line-height:1.8;margin:0 0 24px}
+.buttons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button{border:1px solid var(--line);background:#151c28;color:var(--text);border-radius:11px;padding:13px 20px;font:inherit;font-size:15px;cursor:pointer}
+button.gold{background:linear-gradient(180deg,#3b2e1b,#2a2114);border-color:#6d5730;color:var(--gold)}
+button.red{background:#2a1717;border-color:#5a2a2a;color:var(--red)}
+button:disabled{opacity:.35;cursor:not-allowed}
+#view{display:none;position:fixed;inset:0;background:#000}
+#view.on{display:block}
+#remote{width:100%;height:100%;object-fit:contain;background:#000}
+#top{position:fixed;top:0;left:0;right:0;padding:14px 18px;display:none;align-items:center;justify-content:space-between;
+background:linear-gradient(180deg,rgba(0,0,0,.82),rgba(0,0,0,0));z-index:5;font-size:12px;color:#fff}
+#view.on #top{display:flex}
+#top .btns{display:flex;gap:8px}
+#top button{padding:8px 12px;font-size:12px}
+#badge{font-size:11px;color:var(--red);display:flex;align-items:center;gap:6px}
+#badge i{width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block}
+#badge.on i{background:var(--green)}#badge.on{color:var(--green)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1b2432;border:1px solid #34445c;
+border-radius:10px;padding:10px 16px;font-size:12px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<div id="empty">
+  <h1>来宾投屏 · 中控接收</h1>
+  <p>这个窗口留在主屏/控制电脑上。来宾在浏览器点“共享我的屏幕”，这里会先出现“允许上屏”；你确认后才显示，随时可以停止。</p>
+  <div class="buttons">
+    <button class="gold" id="allow" disabled>允许上屏</button>
+    <button id="full" disabled>全屏</button>
+    <button id="back" disabled>结束并切回主屏</button>
+    <button class="red" id="stop" disabled>停止共享</button>
+  </div>
+  <p id="status" style="margin-top:22px">等待来宾请求…</p>
+</div>
+<div id="view">
+  <video id="remote" autoplay playsinline></video>
+  <div id="top"><span id="badge"><i></i><span id="liveText">来宾画面</span></span><span class="btns"><button id="viewFull">全屏</button><button id="viewBack">切回主屏</button><button class="red" id="viewStop">停止</button></span></div>
+</div>
+<div id="toast"></div>
+<script>
+const qs = new URLSearchParams(location.search)
+const token = qs.get('token') || ''
+const statusEl = document.getElementById('status')
+const allowBtn = document.getElementById('allow')
+const fullBtn = document.getElementById('full')
+const stopBtn = document.getElementById('stop')
+const backBtn = document.getElementById('back')
+const view = document.getElementById('view')
+const remote = document.getElementById('remote')
+const liveText = document.getElementById('liveText')
+let ws = null, pc = null, pendingOffer = null, pendingIce = [], active = false, started = false
+function toast (t) { const el = document.getElementById('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.display = 'none' }, 2200) }
+function send (obj) { try { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)) } catch (e) {} }
+function wsUrl () {
+  const proto = location.protocol === 'https:' ? 'wss://' : 'ws://'
+  return proto + location.host + '/ws?role=display&token=' + encodeURIComponent(token)
+}
+function setConnected (on, guestOn) {
+  document.getElementById('badge').classList.toggle('on', !!on)
+  if (on && guestOn) liveText.textContent = '来宾在线'
+}
+function connect () {
+  if (!token) { statusEl.textContent = '缺少接收令牌'; return }
+  ws = new WebSocket(wsUrl())
+  ws.onopen = () => { statusEl.textContent = '接收窗已连接，等待来宾请求…' }
+  ws.onclose = () => { statusEl.textContent = '接收窗已断开，刷新重试' }
+  ws.onerror = () => { statusEl.textContent = '接收窗连接失败' }
+  ws.onmessage = async e => {
+    let m; try { m = JSON.parse(e.data) } catch (err) { return }
+    if (m.type === 'offer' && m.sdp) {
+      pendingOffer = m.sdp; pendingIce = []
+      allowBtn.disabled = false; fullBtn.disabled = false
+      statusEl.textContent = '来宾请求上屏，点“允许上屏”后显示'
+      toast('来宾请求共享屏幕')
+    } else if (m.type === 'ice' && m.candidate) {
+      if (pc && pc.remoteDescription) { try { await pc.addIceCandidate(m.candidate) } catch (err) {} }
+      else pendingIce.push(m.candidate)
+    } else if (m.type === 'stop') {
+      endView(false)
+    } else if (m.kind === 'guest-state') {
+      if (m.online) { statusEl.textContent = '来宾已连接，等待共享请求…' }
+      else if (!active) statusEl.textContent = '来宾已断开'
+    }
+  }
+}
+async function accept () {
+  if (!pendingOffer) return
+  const offerSdp = pendingOffer; pendingOffer = null
+  active = true; started = true
+  allowBtn.disabled = true
+  view.classList.add('on')
+  try {
+    pc = new RTCPeerConnection({ iceServers: [] })
+    pc.onicecandidate = ev => { if (ev.candidate) send({ type: 'ice', candidate: ev.candidate }) }
+    pc.ontrack = ev => {
+      remote.srcObject = ev.streams[0]
+      remote.play().catch(() => {})
+      setConnected(true, true)
+      statusEl.textContent = '来宾画面已上屏'
+    }
+    pc.onconnectionstatechange = () => {
+      if (!pc) return
+      if (pc.connectionState === 'connected') { setConnected(true, true); statusEl.textContent = '来宾画面已上屏' }
+      if (['failed', 'disconnected'].includes(pc.connectionState)) { toast('来宾画面中断'); endView(false) }
+    }
+    await pc.setRemoteDescription({ type: 'offer', sdp: offerSdp })
+    for (const c of pendingIce) { try { await pc.addIceCandidate(c) } catch (e) {} }
+    pendingIce = []
+    const ans = await pc.createAnswer()
+    await pc.setLocalDescription(ans)
+    send({ type: 'answer', sdp: ans.sdp })
+    fullscreen()
+    stopBtn.disabled = false
+    backBtn.disabled = false
+    statusEl.textContent = '已允许，正在接收画面…'
+  } catch (err) {
+    toast('接收失败：' + (err && err.message || '浏览器不支持'))
+    endView(false)
+  }
+}
+function fullscreen () {
+  try {
+    if (document.fullscreenElement) document.exitFullscreen()
+    else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen()
+  } catch (e) {}
+}
+function endView (notify) {
+  if (pc) { try { pc.close() } catch (e) {} }
+  pc = null; active = false; started = false
+  remote.srcObject = null
+  view.classList.remove('on')
+  allowBtn.disabled = !pendingOffer
+  fullBtn.disabled = !pendingOffer
+  stopBtn.disabled = true
+  backBtn.disabled = true
+  statusEl.textContent = pendingOffer ? '来宾请求上屏，点“允许上屏”后显示' : '等待来宾请求…'
+  if (notify) send({ type: 'stop' })
+}
+allowBtn.onclick = accept
+fullBtn.onclick = fullscreen
+stopBtn.onclick = () => endView(true)
+document.getElementById('viewFull').onclick = fullscreen
+document.getElementById('viewStop').onclick = () => endView(true)
+
+function backToMain () {
+  send({ type: 'stop' })
+  endView(false)
+  try { document.exitFullscreen && document.exitFullscreen() } catch (e) {}
+  setTimeout(() => { location.href = '/return?token=' + encodeURIComponent(token) }, 180)
+}
+backBtn.onclick = backToMain
+document.getElementById('viewBack').onclick = backToMain
+
+function penStep (dir) {
+  if (!active) return
+  fetch('/api/pen?dir=' + dir + '&token=' + encodeURIComponent(token), { method: 'POST' })
+    .then(r => r.json())
+    .then(d => { if (d && d.ok) toast(dir === 'prev' ? '已回上一页' : '已翻到下一页') })
+    .catch(() => {})
+}
+document.addEventListener('keydown', e => {
+  if (!active) return
+  const k = e.key
+  if (['PageDown', 'ArrowRight', 'ArrowDown', ' ', 'Enter'].includes(k)) {
+    e.preventDefault(); penStep('next')
+  } else if (['PageUp', 'ArrowLeft', 'ArrowUp'].includes(k)) {
+    e.preventDefault(); penStep('prev')
+  }
+})
+connect()
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+[package]
+name = "hc-ipc"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "跨进程 IPC 协议：帧/hello/token/请求响应/事件广播/心跳/版本校验"
+
+[dependencies]
+hc-base.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

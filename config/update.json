@@ -1,0 +1,4 @@
+{
+  "url": "",
+  "_说明": "填写发布服务器上的 manifest.json 完整地址，例如 https://example.com/hc/manifest.json。留空时检查更新会明确返回 NO_SERVER，不会假装已检查。私钥不要放这里。"
+}

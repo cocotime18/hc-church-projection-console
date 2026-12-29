@@ -1,0 +1,7 @@
+{
+  "dataRoot": "./data",
+  "fontsRoot": "./content",
+  "assetsRoot": "./assets",
+  "legacyMediaRoot": "./legacy-media",
+  "uiWebRoot": "./ui-web"
+}

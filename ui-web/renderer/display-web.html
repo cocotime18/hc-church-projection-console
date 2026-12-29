@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>投影输出 · 局域网</title>
+<style>
+  /* ==== 内置字体 31 款：从旧版 app.asar 原样取出，随软件携带 ==== */
+  @font-face{font-family:'syhtnormal';src:url('/fonts/builtin/SourceHanSansCN-Normal.otf') format('opentype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'syht-normal';src:url('/fonts/builtin/SourceHanSansCN-Normal.otf') format('opentype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'syhtbold';src:url('/fonts/builtin/SourceHanSansCN-Normal.otf') format('opentype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'syht-bold';src:url('/fonts/builtin/SourceHanSansCN-Normal.otf') format('opentype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'SourceHanSansCN';src:url('/fonts/builtin/SourceHanSansCN-Normal.otf') format('opentype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'systbold';src:url('/fonts/builtin/SourceHanSerifCN-Medium.otf') format('opentype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'syst-normal';src:url('/fonts/builtin/SourceHanSerifCN-Medium.otf') format('opentype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'syst-bold';src:url('/fonts/builtin/SourceHanSerifCN-Medium.otf') format('opentype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'systnormal';src:url('/fonts/builtin/SourceHanSerifCN-Medium.otf') format('opentype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'yshbt';src:url('/fonts/builtin/优设标题黑.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'jiangXiZhuoKai';src:url('/fonts/builtin/江西拙楷.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'wenZhangShuFang';src:url('/fonts/builtin/问藏书房.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'alipuhuiti';src:url('/fonts/builtin/Alibaba-PuHuiTi-Regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'kzgdht';src:url('/fonts/builtin/kzgdht.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'kzwyt';src:url('/fonts/builtin/kzwyt.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'kzhyt';src:url('/fonts/builtin/kzhyt.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'MaShanzhengkaiti';src:url('/fonts/builtin/马善政楷书体.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'ysyrxkzt';src:url('/fonts/builtin/演示悠然小楷字体.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'zqzhxs';src:url('/fonts/builtin/钟齐志莽行书.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'huXiaoBoZhenShuaiTi';src:url('/fonts/builtin/胡晓波真帅体.otf') format('opentype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'pmzdcst';src:url('/fonts/builtin/庞门正道粗书体.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'pmzdqst';src:url('/fonts/builtin/庞门正道轻松体.otf') format('opentype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'ngaan';src:url('/fonts/builtin/刻石录颜体.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'penCrane';src:url('/fonts/builtin/刻石录钢笔鹤体.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'yayt';src:url('/fonts/builtin/有爱圆体-M.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'yxmt';src:url('/fonts/builtin/源样明体.ttc') format('truetype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'kzxwlogo';src:url('/fonts/builtin/站酷小薇LOGO体.otf') format('opentype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'justFont';src:url('/fonts/builtin/JustFont粉圆.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'OPPOSansh';src:url('/fonts/builtin/OPPOSans-H.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'OPPOSansL';src:url('/fonts/builtin/OPPOSans-L.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'SegoeUISymbol';src:url('/fonts/builtin/SegoeUISymbol.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'InterUIr';src:url('/fonts/builtin/Inter-UI-Regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'poppins';src:url('/fonts/builtin/Poppins-Bold.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'ZeitLight';src:url('/fonts/builtin/Zeit-Light.otf') format('opentype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'Myfrida';src:url('/fonts/builtin/Myfrida Bold-Italic.otf') format('opentype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'pacifico';src:url('/fonts/builtin/pacifico.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'round_pop';src:url('/fonts/builtin/gomarice_round_pop.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'jianke';src:url('/fonts/builtin/font_335448_i2m88q76oa40wwmi.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+  @font-face{font-family:'BiauKai';src:url('file:///C:/Windows/Fonts/simkai.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+  :root{ --stage:#000 }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none;
+    font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+  .stage{position:fixed;inset:0;background:var(--stage);container-type:inline-size;overflow:hidden}
+  .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  #bgImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;z-index:0}
+  /* 视频节目：整段完整显示（不裁切），带声音 */
+  #vidEl{object-fit:contain;background:#000;z-index:1}
+  .mask{position:absolute;inset:0;background:#000;opacity:.18}
+  .ovl{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+  .ovl img{position:absolute;object-fit:contain;pointer-events:none}
+  .layer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:flex-end;padding:0 7% 12%;text-align:center;z-index:2}
+  .layer.mid-pos{justify-content:center;padding-bottom:0}
+  .layer.free{display:block;padding:0;text-align:left}
+  .layer.free .fb{position:absolute;line-height:1.25;white-space:pre-wrap;word-break:break-word;
+    text-shadow:0 3px 12px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.95)}
+  /* 自由排版的图片块按控制台预览的百分比框缩放；
+     漏掉这两条时 img 会按原图尺寸铺开，把整页文字顶出屏幕。 */
+  .layer.free .fb.fbimg{line-height:0;text-shadow:none;background:none}
+  .layer.free .fb.fbimg img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;
+    -webkit-user-drag:none;user-select:none}
+  .layer.free .fb.fbshape{line-height:0;text-shadow:none;box-sizing:border-box;pointer-events:none}
+  .ttl{color:#fff;font-weight:600;line-height:1.3;font-size:calc(var(--fsr,9) * .52cqw);
+    opacity:.88;margin-bottom:.55em;text-shadow:0 3px 12px rgba(0,0,0,.9);max-width:94%}
+  .ln{color:#fff;font-weight:700;line-height:1.36;font-size:calc(var(--fsr,9) * 1cqw);max-width:94%;
+    word-break:normal;overflow-wrap:break-word;hyphens:none;
+    text-shadow:0 3px 12px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.95);padding:.02em .1em}
+  .ln.big-title{font-size:calc(var(--fsr,9) * 1.1cqw);letter-spacing:.02em;font-weight:700}
+  .layer.title-page .ln.big-title::before{content:'歌名';font-size:.85em;font-weight:400;
+    opacity:.78;letter-spacing:.06em;margin-right:.42em;vertical-align:.03em}
+  .cd{color:#fff;font-weight:800;font-variant-numeric:tabular-nums;font-size:calc(var(--fsr,9) * 1.9cqw);
+    text-shadow:0 4px 16px rgba(0,0,0,.9);letter-spacing:.04em}
+  .cd-lbl{color:#fff;font-size:calc(var(--fsr,9) * .5cqw);opacity:.85;margin-bottom:6px;text-shadow:0 2px 10px #000}
+  .layer .ttl{color:#fff;font-weight:600;opacity:.82;margin-bottom:.42em;
+    font-size:calc(var(--fsr,9) * 1cqw * .5);text-shadow:0 3px 10px rgba(0,0,0,.85);
+    letter-spacing:.06em;max-width:94%}
+  .meta,.pageno{display:none}
+  /* 投影文字跟随主界面推送的样式：深色背景用白字，浅色背景用黑字。
+     旧版这里写死 color:#000!important，换成深色背景后整屏看不见，已移除。 */
+  /* 等待/异常提示必须在黑底上看得见：原来 #3a4658 深灰，投影下等于没有提示 */
+  #hint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;
+    display:flex;align-items:center;justify-content:center;padding:14px 22px;border-radius:8px;
+    background:rgba(0,0,0,.66);border:1px solid rgba(255,255,255,.2);
+    color:#fff;font-size:20px;letter-spacing:2px}
+  #offline{position:fixed;right:24px;bottom:24px;display:none;align-items:center;gap:8px;
+    padding:8px 12px;border:1px solid rgba(255,139,122,.32);background:rgba(7,11,20,.9);
+    color:#ff8b7a;font:11px/1.4 "Microsoft YaHei",sans-serif;letter-spacing:.05em;z-index:20}
+  /* 通知：底部整条跑马灯（旧版同款：黑底横条 + 白字自右向左循环滚动） */
+  #noticeEl{position:absolute;left:0;right:0;bottom:0;height:10.7cqw;overflow:hidden;
+    display:none;z-index:9;background:rgba(0,0,0,.84);
+    border-top:1px solid rgba(255,255,255,.24)}
+  #noticeEl.on{display:block}
+  #noticeTrack{position:absolute;top:0;bottom:0;left:0;display:flex;align-items:center;
+    white-space:nowrap;will-change:transform}
+  #noticeText{color:#fff;font-size:5.6cqw;font-weight:800;letter-spacing:.04em;
+    padding:0 .5em;text-shadow:0 3px 12px rgba(0,0,0,.95)}
+  /* 老电视 WebView（Chrome 66 等）不认容器查询单位 cqw；舞台铺满视口时 1cqw = 1vw，用 vw 兜底。 */
+  @supports not (container-type: inline-size){
+    .ttl{font-size:calc(var(--fsr,9) * .52vw)}
+    .ln{font-size:calc(var(--fsr,9) * 1vw)}
+    .ln.big-title{font-size:calc(var(--fsr,9) * 1.1vw)}
+    .cd{font-size:calc(var(--fsr,9) * 1.9vw)}
+    .cd-lbl{font-size:calc(var(--fsr,9) * .5vw)}
+    #noticeEl{height:10.7vw}
+    #noticeText{font-size:5.6vw}
+  }
+  /* 老电视 WebView 不认 inset 简写（Chrome 87 才有）；缺了它 .stage/.layer 会变成 0 尺寸，整页全黑。 */
+  @supports not (inset: 0){
+    .stage,.stage video,#bgImg,.mask,.ovl,.layer{top:0;right:0;bottom:0;left:0}
+  }
+</style>
+<link rel="stylesheet" href="/renderer/stage-common.css">
+<script>
+  try {
+    for (const f of ['yshbt', 'jiangXiZhuoKai', 'syhtnormal', 'alipuhuiti', 'wenZhangShuFang']) document.fonts.load('400 16px ' + f).catch(() => {})
+  } catch (e) {}
+</script>
+</head>
+<body>
+<div class="stage">
+  <video id="bgEl" autoplay loop muted playsinline></video>
+  <img id="bgImg" alt="" style="display:none" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">
+  <video id="vidEl" playsinline></video>
+  <audio id="audEl" preload="auto"></audio>
+  <div class="mask" id="maskEl"></div>
+  <div class="ovl" id="ovlEl"></div>
+  <div class="layer" id="layer"></div>
+  <div id="noticeEl"><div id="noticeTrack"><span id="noticeText"></span></div></div>
+  <div class="meta" id="meta"></div>
+  <div class="pageno" id="pageno"></div>
+  <div id="hint">等待控制台推送画面…</div>
+  <div id="offline">控制台已断开 · 保留最后一帧</div>
+</div>
+<script src="/renderer/stage-protocol.js"></script>
+<script>
+if (!window.URLSearchParams) {
+  window.URLSearchParams = function (s) {
+    var q = String(s || '')
+    this.get = function (k) {
+      var m = new RegExp('[?&]' + k + '=([^&]*)').exec(q)
+      return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : null
+    }
+  }
+}
+const bgEl = document.getElementById('bgEl')
+const bgImg = document.getElementById('bgImg')
+const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='
+const layer = document.getElementById('layer')
+const maskEl = document.getElementById('maskEl')
+const ovlEl = document.getElementById('ovlEl')
+const stage = document.querySelector('.stage')
+
+/* 背景图丢了别在投影上挂破图标：藏掉 <img>，退回默认背景视频。 */
+if (bgImg) {
+  bgImg.addEventListener('error', () => {
+    bgImg.style.display = 'none'
+    bgImg.removeAttribute('src')
+    if (bgEl) {
+      bgEl.style.display = ''
+      if (bgEl.getAttribute('src') !== '../assets/bg.mp4') {
+        bgEl.setAttribute('src', '../assets/bg.mp4')
+        bgEl.play().catch(() => {})
+      }
+    }
+  })
+}
+
+function setOverlay (list) {
+  if (!ovlEl) return
+  ovlEl.innerHTML = (list || []).map(b => {
+    if (!b || !b.src) return ''
+    const src = /^[A-Za-z]:[\\/]/.test(b.src)
+      ? ('file:///' + String(b.src).replace(/\\/g, '/'))
+      : (/^(file:|https?:|\/media|\.\.\/)/i.test(b.src) ? b.src : '../assets/' + encodeURI(b.src))
+    const st = 'left:' + (+b.x || 0) + '%;top:' + (+b.y || 0) + '%;width:' + (+b.w || 0) + '%;height:' + (+b.h || 0) + '%;' +
+      (b.rotate ? 'transform:rotate(' + (+b.rotate || 0) + 'deg);' : '')
+    return '<img src="' + src.replace(/"/g, '&quot;') + '" style="' + st + '" alt="" onerror="this.remove()">'
+  }).join('')
+}
+
+const hexA = (hex, a) => {
+  const n = parseInt(String(hex).slice(1), 16)
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`
+}
+
+/* ---------- 底部跑马灯 ---------- */
+const noticeEl = document.getElementById('noticeEl')
+const noticeTrack = document.getElementById('noticeTrack')
+const noticeTextEl = document.getElementById('noticeText')
+let noticeAnim = null
+let noticeCur = ''
+let noticePending = ''
+
+function setNotice (txt) {
+  txt = (txt == null ? '' : String(txt)).replace(/\s+/g, ' ').trim()
+  if (!txt) {
+    noticeCur = ''
+    noticePending = ''
+    if (noticeAnim) { noticeAnim.cancel(); noticeAnim = null }
+    noticeEl.classList.remove('on')
+    noticeTrack.style.transform = ''
+    noticeTextEl.textContent = ''
+    return
+  }
+  // 文案没变就不重启动画，否则每次推送都会从头滚
+  if (txt === noticeCur) { noticeEl.classList.add('on'); return }
+  noticeCur = txt
+  noticePending = txt
+  noticeTextEl.textContent = txt
+  noticeEl.classList.add('on')
+  if (noticeAnim) { noticeAnim.cancel(); noticeAnim = null }
+  requestAnimationFrame(() => {
+    if (noticePending !== txt) return
+    const cw = noticeEl.clientWidth || window.innerWidth
+    const tw = noticeTrack.scrollWidth || noticeTextEl.scrollWidth || 0
+    const dist = cw + tw
+    const speed = Math.max(cw * 0.12, 90)          // px/秒：整整一屏约 8 秒走完
+    const dur = Math.max(6500, (dist / speed) * 1000)
+    noticeAnim = noticeTrack.animate(
+      [{ transform: 'translateX(' + cw + 'px)' },
+       { transform: 'translateX(' + (-tw) + 'px)' }],
+      { duration: dur, iterations: Infinity, easing: 'linear' }
+    )
+  })
+}
+
+function applyPayload (d) {
+  if (!d) return
+  if (d.black) {
+    document.getElementById('hint').style.display = 'none'
+    document.getElementById('offline').style.display = 'none'
+    layer.innerHTML = ''
+    layer.className = 'layer'
+    layer.style.transform = ''
+    if (stage) stage.style.backgroundColor = '#000'
+    bgImg.style.display = 'none'
+    bgImg.setAttribute('src', BLANK_IMG)
+    bgEl.pause()
+    bgEl.removeAttribute('src')
+    bgEl.load()
+    const bv = document.getElementById('vidEl')
+    const ba = document.getElementById('audEl')
+    bv.pause(); bv.removeAttribute('src'); bv.load(); bv.style.display = 'none'
+    ba.pause(); ba.removeAttribute('src'); ba.load()
+    maskEl.style.opacity = 0
+    document.getElementById('meta').textContent = ''
+    document.getElementById('pageno').textContent = ''
+    setOverlay([])
+    setNotice(d.notice)
+    return
+  }
+  const off = document.getElementById('offline')
+  if (off) off.style.display = 'none'
+  document.getElementById('hint').style.display = 'none'
+  // 旧版逐页导入的页面可能只有纯色背景（例如白底二维码页）。
+  // 底色永远先铺在视频/图片下面；没有背景色的页回到投影默认黑底。
+  if (stage) stage.style.backgroundColor = d.bgColor || '#000'
+  layer.innerHTML = d.html || ''
+  layer.className = d.cls || 'layer'
+  if (d.fsr) layer.style.setProperty('--fsr', d.fsr)
+  if (d.padBottom) layer.style.paddingBottom = d.padBottom
+  const al = (d.style && d.style.align) || 'center'
+  layer.style.alignItems = al === 'left' ? 'flex-start' : al === 'right' ? 'flex-end' : 'center'
+  const px = (d.style && d.style.posX) || 0
+  layer.style.transform = px ? 'translateX(' + px + '%)' : ''
+  // 视频节目不压暗（遮罩只给文字页用）；音频节目照常压暗
+  maskEl.style.opacity = (d.video && !d.video.audio) ? 0 : (d.dim == null ? 0.18 : d.dim)
+  document.getElementById('meta').textContent = d.meta || ''
+  document.getElementById('pageno').textContent = d.page || ''
+  setOverlay(d.images || [])
+  setNotice(d.notice)
+
+  if (d.style) {
+    const st = d.style
+    const sh = (st.shadow / 100).toFixed(2)
+    const targets = layer.querySelectorAll('.ln, .cd')
+    targets.forEach(el => {
+      // 控制台已经按“标题行 / 正文行”分别写了内联样式；这里再用整页 style 覆盖，
+      // 经文「第 N 节」会被刷成正文颜色，投影和预览就不一致了
+      if (el.style.color) return
+      el.style.color = st.color || '#fff'
+      el.style.fontFamily = '"' + (st.font || 'Microsoft YaHei') + '", "Microsoft YaHei"'
+      el.style.textShadow = `0 3px 12px rgba(0,0,0,${sh}), 0 0 3px rgba(0,0,0,${Math.min(1, +sh + .1)})`
+      el.style.background = st.bgAlpha > 0 ? hexA(st.bgColor || '#000000', st.bgAlpha / 100) : 'transparent'
+      el.style.borderRadius = st.bgAlpha > 0 ? '6px' : '0'
+      if (st.lineHeight) el.style.lineHeight = st.lineHeight
+    })
+  }
+
+  const isBgImg = /\.(jpe?g|png|webp|gif|bmp)(?:$|\?)/i.test(String(d.bg || ''))
+  if (d.bg && isBgImg) {
+    if (bgImg.getAttribute('src') !== d.bg) bgImg.setAttribute('src', d.bg)
+    bgImg.style.display = 'block'
+    bgEl.style.display = 'none'
+    if (bgEl.getAttribute('src')) {
+      bgEl.pause()
+      bgEl.removeAttribute('src')
+      bgEl.load()
+    }
+  } else if (d.bg) {
+    bgImg.style.display = 'none'
+    bgImg.setAttribute('src', BLANK_IMG)
+    bgEl.style.display = ''
+    // 背景视频默认静音；软件里右键开启过声音的（d.bgMuted === false）才出声
+    const webBgSound = d.bgMuted === false
+    bgEl.muted = !webBgSound
+    bgEl.volume = webBgSound ? (d.bgVolume == null ? 1 : Math.max(0, Math.min(1, d.bgVolume))) : 0
+    if (bgEl.getAttribute('src') !== d.bg) {
+      bgEl.setAttribute('src', d.bg)
+      bgEl.play().catch(() => {})
+    } else if (webBgSound && bgEl.paused) {
+      bgEl.play().catch(() => {})
+    }
+  } else {
+    bgImg.style.display = 'none'
+    bgImg.setAttribute('src', BLANK_IMG)
+    bgEl.style.display = ''
+    if (bgEl.getAttribute('src')) {
+      // 这一页明确没有背景：停掉并清掉上一页的视频，否则会一直留在屏上
+      bgEl.pause()
+      bgEl.removeAttribute('src')
+      bgEl.load()
+    }
+  }
+
+  // 视频节目：独立播放（带声音），和背景层分开
+  const vid = document.getElementById('vidEl')
+  const aud = document.getElementById('audEl')
+  const isAudio = !!(d.video && d.video.audio)
+  if (d.video && d.video.src && !isAudio) {
+    // 只有确实有视频节目时才显示 vidEl；它自带黑色底，空着会盖住背景层
+    vid.style.display = 'block'
+    if (vid.getAttribute('src') !== d.video.src) {
+      vid.setAttribute('src', d.video.src)
+      try { vid.currentTime = 0 } catch (e) {}
+    }
+    vid.volume = d.video.volume == null ? 1 : Math.max(0, Math.min(1, d.video.volume))
+    vid.loop = !!d.video.loop
+    // 控制台拖进度/重播时，偏差超过 1.2 秒才纠正，避免正常播放时反复跳帧
+    if (d.video.t != null && vid.readyState > 0) {
+      try { if (Math.abs(vid.currentTime - d.video.t) > 1.2) vid.currentTime = d.video.t } catch (e) {}
+    }
+    if (d.video.playing) vid.play().catch(() => {})
+    else vid.pause()
+  } else {
+    vid.style.display = 'none'
+    if (vid.getAttribute('src')) {
+      vid.pause()
+      vid.removeAttribute('src')
+      vid.load()
+    }
+  }
+  // 音频节目：不动画面，只在投屏端出声
+  if (isAudio) {
+    if (aud.getAttribute('src') !== d.video.src) {
+      aud.setAttribute('src', d.video.src)
+      try { aud.currentTime = 0 } catch (e) {}
+    }
+    aud.volume = d.video.volume == null ? 1 : Math.max(0, Math.min(1, d.video.volume))
+    aud.loop = !!d.video.loop
+    if (d.video.t != null && aud.readyState > 0) {
+      try { if (Math.abs(aud.currentTime - d.video.t) > 1.2) aud.currentTime = d.video.t } catch (e) {}
+    }
+    if (d.video.playing) aud.play().catch(() => {})
+    else aud.pause()
+  } else if (aud.getAttribute('src')) {
+    aud.pause()
+    aud.removeAttribute('src')
+    aud.load()
+  }
+}
+
+let appliedStageSeq = 0
+window.__hcStage = { protocol: 'stage.v1', appliedSeq: 0, sessionRevision: 0 }
+function applyStage (d) {
+  if (!d) return false
+  const P = window.HCStageProtocol
+  if (!P || !P.isEnvelope) {
+    if (appliedStageSeq > 0) return false
+    applyPayload(d && d.protocol === 'stage.v1' && d.payload ? d.payload : d)
+    return true
+  }
+  if (!P.shouldApply(d, appliedStageSeq)) return false
+  appliedStageSeq = P.seqOf(d)
+  window.__hcStage.appliedSeq = appliedStageSeq
+  window.__hcStage.sessionRevision = Number(d.sessionRevision) || window.__hcStage.sessionRevision
+  applyPayload(d.payload)
+  if (window.__hcSendStageAck) window.__hcSendStageAck(d)
+  return true
+}
+
+// 浏览器版由 WebSocket 推送 state；Electron 版走 IPC。
+
+/* P0-A 局域网镜像：display 角色只收 state，不接触控制台的 IPC。
+   断线时页面保留最后一帧；重连先拿服务端缓存的快照。 */
+(function () {
+  const token = new URLSearchParams(location.search).get('token') || ''
+  const hint = document.getElementById('hint')
+  if (!token) hint.textContent = '缺少 display 令牌'
+  let ws = null
+  let lastMediaReport = 0
+  window.__hcSendStageAck = function (env) {
+    if (!ws || ws.readyState !== 1 || !env) return
+    try {
+      const P = window.HCStageProtocol
+      ws.send(JSON.stringify({
+        kind: 'stage-ack',
+        protocol: P ? P.PROTOCOL : 'stage.v1',
+        seq: P ? P.seqOf(env) : (Number(env.seq) || 0),
+        sessionRevision: Number(env.sessionRevision) || 0,
+        appliedSeq: appliedStageSeq,
+        display: 'web'
+      }))
+    } catch (e) {}
+  }
+  function reportMedia (el) {
+    if (!ws || ws.readyState !== 1 || !el || !el.getAttribute('src')) return
+    const now = Date.now()
+    if (now - lastMediaReport < 450) return
+    lastMediaReport = now
+    try {
+      ws.send(JSON.stringify({
+        kind: 'media-meta', src: el.getAttribute('src'),
+        duration: Number.isFinite(el.duration) ? el.duration : 0,
+        currentTime: el.currentTime || 0,
+        playing: !el.paused, volume: el.volume
+      }))
+    } catch (e) {}
+  }
+  ;[document.getElementById('vidEl'), document.getElementById('audEl')].forEach(el => {
+    ['loadedmetadata', 'timeupdate', 'play', 'pause', 'ended'].forEach(ev => {
+      el.addEventListener(ev, () => reportMedia(el))
+    })
+  })
+  document.addEventListener('pointerdown', () => {
+    const v = document.getElementById('vidEl')
+    const a = document.getElementById('audEl')
+    if (v && v.getAttribute('src')) v.play().catch(() => {})
+    if (a && a.getAttribute('src')) a.play().catch(() => {})
+  }, { once: true })
+  /* 轮询兜底：电视浏览器不支持 WebSocket（或 ws 被路由拦掉）时，
+     用最普通的 XHR 也能拿到画面；WS 一收到帧就停轮询，避免两路同时刷。 */
+  let pollTimer = null, pollBusy = false, gotFrame = false
+  function setOff (on) {
+    const off = document.getElementById('offline')
+    if (off) off.style.display = on ? 'flex' : 'none'
+  }
+  function pollOnce () {
+    if (pollBusy) return
+    pollBusy = true
+    try {
+      const x = new XMLHttpRequest()
+      x.open('GET', '/api/display?token=' + encodeURIComponent(token) + '&ts=' + Date.now(), true)
+      x.timeout = 4000
+      x.onload = () => {
+        pollBusy = false
+        try {
+          const j = JSON.parse(x.responseText)
+          if (j && j.ok && j.payload) { applyStage(j.payload); gotFrame = true; setOff(false) }
+        } catch (e) {}
+      }
+      x.onerror = () => { pollBusy = false }
+      x.ontimeout = () => { pollBusy = false }
+      x.send()
+    } catch (e) { pollBusy = false }
+  }
+  function startPoll () {
+    if (pollTimer) return
+    pollOnce()
+    pollTimer = setInterval(pollOnce, 1200)
+  }
+  function stopPoll () {
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null }
+  }
+  let retry = null
+  function connect () {
+    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:'
+    const url = proto + '//' + location.host + '/ws?role=display&token=' + encodeURIComponent(token)
+    try { ws = new WebSocket(url) } catch (e) { startPoll(); schedule(); return }
+    ws.onopen = () => {
+      if (retry) { clearTimeout(retry); retry = null }
+      setOff(false)
+      // 连上但 5 秒还没收到画面（服务端刚重启/从没推过），先用轮询拉一帧
+      setTimeout(() => { if (!gotFrame) startPoll() }, 5000)
+    }
+    ws.onmessage = e => {
+      try {
+        const m = JSON.parse(e.data)
+        if (m.kind === 'display') {
+          if (m.payload) { applyStage(m.payload); gotFrame = true; setOff(false); stopPoll() }
+          else { document.getElementById('hint').textContent = '等待控制台推送画面…' }
+        }
+      } catch (err) {}
+    }
+    ws.onclose = () => {
+      setOff(true)
+      startPoll()
+      schedule()
+    }
+    ws.onerror = () => { startPoll() }
+  }
+  function schedule () {
+    if (retry) return
+    retry = setTimeout(() => { retry = null; connect() }, 3000)
+  }
+  if (token) connect()
+})()
+</script>
+<script>
+/* 老电视 WebView 兜底：把控制台推送的自由排版里内联的 cqw 换成 vw。
+   舞台铺满视口时 1cqw == 1vw；老 WebView 会把不认识的 cqw 从 style 里丢掉，
+   所以必须改 style 属性原文，不能读 el.style.cssText。 */
+(function () {
+  try {
+    var layer = document.getElementById('layer')
+    function fix (root) {
+      if (!root || !root.querySelectorAll) return
+      var els = root.querySelectorAll('[style*="cqw"]')
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i]
+        var s = el.getAttribute('style') || ''
+        if (s.indexOf('cqw') >= 0) {
+          el.setAttribute('style', s.replace(/([0-9.]+)cqw/g, '$1vw'))
+        }
+      }
+    }
+    fix(layer)
+    if (window.MutationObserver && layer) {
+      new MutationObserver(function () { fix(layer) }).observe(layer, { childList: true, subtree: true })
+    }
+  } catch (e) {}
+})()
+</script>
+</body>
+</html>

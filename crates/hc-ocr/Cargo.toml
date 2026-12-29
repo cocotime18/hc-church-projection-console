@@ -1,0 +1,15 @@
+[package]
+name = "hc-ocr"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "歌谱 OCR（WinRT Windows.Media.Ocr 或调旧 ps1）+ 过滤"
+
+[dependencies]
+windows.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

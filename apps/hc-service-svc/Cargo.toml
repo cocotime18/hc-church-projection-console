@@ -1,0 +1,26 @@
+[package]
+name = "hc-service-svc"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "hc-service.exe：本地 API (7780) + 提词器 LAN (9780) + 来宾 (9764) 进程"
+
+[[bin]]
+name = "hc-service-svc"
+path = "src/main.rs"
+
+[dependencies]
+hc-service.workspace = true
+hc-ipc.workspace = true
+hc-base.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+tokio-tungstenite.workspace = true
+futures-util.workspace = true
+
+[lints]
+workspace = true

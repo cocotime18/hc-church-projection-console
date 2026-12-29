@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HC投影 · 提词器稿件</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: #0f1115; color: #e8eaed; font: 15px/1.5 "Microsoft YaHei", "PingFang SC", sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: #151922; padding: 10px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #262b36; }
+  header h1 { margin: 0; font-size: 16px; font-weight: 700; flex: 1; }
+  button { background: #2563eb; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font-size: 14px; }
+  button.ghost { background: #232937; color: #c9ced6; }
+  button.danger { background: #7f1d1d; }
+  button:disabled { opacity: .45; }
+  input, textarea { width: 100%; background: #151922; color: #e8eaed; border: 1px solid #2b3140; border-radius: 8px; padding: 8px 10px; font: inherit; }
+  textarea { min-height: 84px; resize: vertical; line-height: 1.5; }
+  .wrap { padding: 12px 14px 40px; max-width: 760px; margin: 0 auto; }
+  .msg { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #1f2937; color: #fff; padding: 9px 16px; border-radius: 10px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; max-width: 90vw; }
+  .msg.show { opacity: 1; }
+  .card { background: #151922; border: 1px solid #262b36; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+  .card .name { font-weight: 700; font-size: 15px; overflow-wrap: break-word; word-break: normal; }
+  .card .meta { color: #8a93a3; font-size: 12px; margin: 2px 0 8px; }
+  .card .ops { display: flex; gap: 8px; flex-wrap: wrap; }
+  .card .ops button { padding: 6px 12px; font-size: 13px; }
+  .hint { color: #8a93a3; font-size: 13px; }
+  .edit-head { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .page-row { background: #151922; border: 1px solid #262b36; border-radius: 10px; padding: 8px; margin-bottom: 8px; }
+  .page-row .bar { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; color: #8a93a3; font-size: 12px; }
+  .page-row .bar .no { flex: 1; }
+  .page-row .bar button { padding: 4px 9px; font-size: 12px; }
+  .edit-actions { position: sticky; bottom: 0; background: linear-gradient(transparent, #0f1115 30%); padding: 12px 0 6px; display: flex; gap: 8px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">提词器稿件</h1>
+  <button id="btnNew" class="ghost">＋ 新建</button>
+</header>
+<div class="wrap">
+  <div id="viewList"></div>
+  <div id="viewEdit" style="display:none">
+    <div class="edit-head">
+      <button id="btnBack" class="ghost">← 列表</button>
+      <input id="edName" placeholder="稿件名称（如：主日诗歌 / 小品）">
+    </div>
+    <div id="pages"></div>
+    <button id="btnAddPage" class="ghost" style="width:100%;margin-bottom:10px">＋ 添加一页</button>
+    <div class="edit-actions">
+      <button id="btnSave">保存</button>
+      <button id="btnSaveUse">保存并启用</button>
+    </div>
+  </div>
+</div>
+<div id="msg" class="msg"></div>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  // 鉴权：URL 带 ?token=xxx 时所有接口自动带令牌（没开令牌时为空，不影响）
+  var TOKEN = (location.search.match(/[?&]token=([^&]+)/) || [])[1] || '';
+  function withToken(u) { return TOKEN ? u + (u.indexOf('?') >= 0 ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN) : u; }
+  var S = { key: '', name: '', pages: [], busy: false };
+  var msgTimer = null;
+
+  function toast(t) {
+    var m = $('msg'); m.textContent = t; m.className = 'msg show';
+    if (msgTimer) clearTimeout(msgTimer);
+    msgTimer = setTimeout(function () { m.className = 'msg'; }, 2200);
+  }
+  function api(path, opts) {
+    return fetch(withToken(path) + (path.indexOf('?') >= 0 ? '&' : '?') + 'ts=' + Date.now(), Object.assign({ cache: 'no-store' }, opts || {}))
+      .then(function (r) { return r.json().then(function (j) { return { status: r.status, json: j }; }); });
+  }
+  function postJson(path, body) {
+    return api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  // ---------- 列表视图 ----------
+  function showList() {
+    $('viewEdit').style.display = 'none';
+    $('viewList').style.display = '';
+    $('btnNew').style.display = '';
+    loadList();
+  }
+  function loadList() {
+    $('viewList').innerHTML = '<div class="hint">加载中…</div>';
+    api('/api/prompter/scripts').then(function (r) {
+      if (!r.json || !r.json.ok) { $('viewList').innerHTML = '<div class="hint">读取失败：' + esc(r.json && r.json.error || r.status) + '</div>'; return; }
+      var rows = r.json.scripts || [];
+      if (!rows.length) { $('viewList').innerHTML = '<div class="hint">还没有稿件，点右上角「＋ 新建」开始写。</div>'; return; }
+      var html = '';
+      rows.forEach(function (s) {
+        html += '<div class="card" data-key="' + esc(s.key) + '">' +
+          '<div class="name">' + esc(s.name || s.key) + '</div>' +
+          '<div class="meta">' + (s.pageCount || 0) + ' 页 · ' + esc(s.updated || '') + ' · rev ' + (s.revision || 0) + '</div>' +
+          '<div class="ops">' +
+          '<button data-act="use" data-key="' + esc(s.key) + '">使用</button>' +
+          '<button class="ghost" data-act="edit" data-key="' + esc(s.key) + '">编辑</button>' +
+          '<button class="danger" data-act="del" data-key="' + esc(s.key) + '">删除</button>' +
+          '</div></div>';
+      });
+      $('viewList').innerHTML = html;
+    }).catch(function () { $('viewList').innerHTML = '<div class="hint">连接不上提词服务，重试中…</div>'; });
+  }
+  $('viewList').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-act]');
+    if (!b || S.busy) return;
+    var act = b.getAttribute('data-act'), key = b.getAttribute('data-key');
+    if (act === 'use') {
+      S.busy = true;
+      postJson('/api/prompter/scripts/activate', { key: key }).then(function (r) {
+        S.busy = false;
+        if (r.json && r.json.ok) { toast('已启用：' + key.replace(/^name:/, '') + '（' + r.json.pageTotal + ' 页）'); loadList(); }
+        else toast('启用失败：' + (r.json && r.json.error || r.status));
+      }).catch(function () { S.busy = false; toast('连接失败'); });
+    } else if (act === 'edit') {
+      openEdit(key);
+    } else if (act === 'del') {
+      if (!confirm('删除稿件「' + key.replace(/^name:/, '') + '」？此操作不可恢复。')) return;
+      S.busy = true;
+      postJson('/api/prompter/scripts/delete', { key: key }).then(function (r) {
+        S.busy = false;
+        if (r.json && r.json.ok) { toast('已删除'); loadList(); } else toast('删除失败：' + (r.json && r.json.error || r.status));
+      }).catch(function () { S.busy = false; toast('连接失败'); });
+    }
+  });
+
+  // ---------- 编辑视图 ----------
+  function renderPages() {
+    var html = '';
+    S.pages.forEach(function (p, i) {
+      html += '<div class="page-row" data-i="' + i + '">' +
+        '<div class="bar"><span class="no">第 ' + (i + 1) + ' 页 / 共 ' + S.pages.length + ' 页</span>' +
+        '<button class="ghost" data-pg="up" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+        '<button class="ghost" data-pg="down" data-i="' + i + '"' + (i === S.pages.length - 1 ? ' disabled' : '') + '>↓</button>' +
+        '<button class="danger" data-pg="del" data-i="' + i + '">✕</button></div>' +
+        '<textarea data-i="' + i + '" placeholder="这一页要显示的大字内容（换行保留）">' + esc(p) + '</textarea></div>';
+    });
+    $('pages').innerHTML = html;
+  }
+  function openEdit(key) {
+    $('viewList').style.display = 'none';
+    $('viewEdit').style.display = '';
+    $('btnNew').style.display = 'none';
+    $('title').textContent = key ? '编辑稿件' : '新建稿件';
+    if (!key) { S.key = ''; $('edName').value = ''; S.pages = ['']; renderPages(); return; }
+    api('/api/prompter/scripts/get?key=' + encodeURIComponent(key)).then(function (r) {
+      if (!r.json || !r.json.ok) { toast('读取失败：' + (r.json && r.json.error || r.status)); showList(); return; }
+      S.key = key; S.name = r.json.name || ''; $('edName').value = S.name;
+      S.pages = (r.json.pages || []).slice(); if (!S.pages.length) S.pages = [''];
+      renderPages();
+    }).catch(function () { toast('连接失败'); showList(); });
+  }
+  $('pages').addEventListener('input', function (e) {
+    var ta = e.target.closest('textarea[data-i]');
+    if (!ta) return;
+    S.pages[+ta.getAttribute('data-i')] = ta.value;
+  });
+  $('pages').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-pg]');
+    if (!b) return;
+    var i = +b.getAttribute('data-i'), act = b.getAttribute('data-pg');
+    // 先同步当前 textarea 内容
+    $('pages').querySelectorAll('textarea[data-i]').forEach(function (ta) { S.pages[+ta.getAttribute('data-i')] = ta.value; });
+    if (act === 'up' && i > 0) { var t = S.pages[i - 1]; S.pages[i - 1] = S.pages[i]; S.pages[i] = t; }
+    else if (act === 'down' && i < S.pages.length - 1) { var d = S.pages[i + 1]; S.pages[i + 1] = S.pages[i]; S.pages[i] = d; }
+    else if (act === 'del') {
+      if (S.pages.length <= 1) { toast('至少保留一页'); return; }
+      S.pages.splice(i, 1);
+    }
+    renderPages();
+  });
+  $('btnAddPage').addEventListener('click', function () {
+    $('pages').querySelectorAll('textarea[data-i]').forEach(function (ta) { S.pages[+ta.getAttribute('data-i')] = ta.value; });
+    S.pages.push('');
+    renderPages();
+    var tas = $('pages').querySelectorAll('textarea');
+    if (tas.length) tas[tas.length - 1].focus();
+  });
+  $('btnBack').addEventListener('click', function () { showList(); });
+  $('btnNew').addEventListener('click', function () { openEdit(''); });
+
+  function save(useAfter) {
+    if (S.busy) return;
+    $('pages').querySelectorAll('textarea[data-i]').forEach(function (ta) { S.pages[+ta.getAttribute('data-i')] = ta.value; });
+    var name = ($('edName').value || '').trim();
+    if (!S.key && !name) { toast('先填稿件名称'); return; }
+    var body = { name: name || S.key.replace(/^name:/, ''), pages: S.pages };
+    if (S.key) body.key = S.key;
+    S.busy = true;
+    postJson('/api/prompter/scripts', body).then(function (r) {
+      S.busy = false;
+      if (!r.json || !r.json.ok) { toast('保存失败：' + (r.json && r.json.error || r.status)); return; }
+      S.key = r.json.key;
+      if (useAfter) {
+        postJson('/api/prompter/scripts/activate', { key: S.key }).then(function (r2) {
+          if (r2.json && r2.json.ok) { toast('已保存并启用（' + r2.json.pageTotal + ' 页）'); showList(); }
+          else toast('已保存，启用失败：' + (r2.json && r2.json.error || r2.status));
+        }).catch(function () { toast('已保存，启用时连接失败'); });
+      } else {
+        toast('已保存（' + r.json.pageCount + ' 页 · rev ' + r.json.revision + '）');
+      }
+    }).catch(function () { S.busy = false; toast('连接失败'); });
+  }
+  $('btnSave').addEventListener('click', function () { save(false); });
+  $('btnSaveUse').addEventListener('click', function () { save(true); });
+
+  showList();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+[package]
+name = "hc-service"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "本地 HTTP API (7780) + 提词器 LAN (9780) + 来宾 (9764)"
+
+[dependencies]
+hc-ipc.workspace = true
+hc-base.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+axum.workspace = true
+axum-server.workspace = true
+rustls.workspace = true
+tokio-tungstenite.workspace = true
+tokio-stream.workspace = true
+futures-util.workspace = true
+rcgen.workspace = true
+time.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+tokio-rustls = "0.26"

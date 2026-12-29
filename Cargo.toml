@@ -1,0 +1,115 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/hc-base",
+  "crates/hc-model",
+  "crates/hc-store",
+  "crates/hc-ipc",
+  "crates/hc-core",
+  "crates/hc-library",
+  "crates/hc-stage",
+  "crates/hc-media",
+  "crates/hc-win",
+  "crates/hc-ocr",
+  "crates/hc-service",
+  "crates/hc-import",
+  "crates/hc-display",
+  "apps/hc-supervisor",
+  "apps/hc-core-svc",
+  "apps/hc-console-ui",
+  "apps/hc-display-svc",
+  "apps/hc-prompter-svc",
+  "apps/hc-media-svc",
+  "apps/hc-service-svc",
+  "apps/hc-ocr-cli",
+]
+
+[workspace.package]
+version = "1.1.0"
+edition = "2021"
+rust-version = "1.80"
+license = "GPL-3.0-only"
+
+[workspace.dependencies]
+# ---- 内部 crate（依赖方向见 docs/03 §0，禁止越界）----
+hc-base = { path = "crates/hc-base" }
+hc-model = { path = "crates/hc-model" }
+hc-store = { path = "crates/hc-store" }
+hc-ipc = { path = "crates/hc-ipc" }
+hc-core = { path = "crates/hc-core" }
+hc-library = { path = "crates/hc-library" }
+hc-stage = { path = "crates/hc-stage" }
+hc-media = { path = "crates/hc-media" }
+hc-win = { path = "crates/hc-win" }
+hc-ocr = { path = "crates/hc-ocr" }
+hc-service = { path = "crates/hc-service" }
+hc-import = { path = "crates/hc-import" }
+hc-display = { path = "crates/hc-display" }
+
+# ---- 第三方（版本为 2026-12 参考，P0-2 用 cargo add 校正到当前稳定版）----
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "1"
+anyhow = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "sync", "time", "signal"] }
+axum = { version = "0.7", features = ["ws"] }
+axum-server = { version = "0.7", features = ["tls-rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+tokio-tungstenite = "0.24"
+tokio-stream = { version = "0.1", features = ["sync"] }
+futures-util = { version = "0.3", default-features = false, features = ["std", "sink"] }
+rusqlite = { version = "0.31", features = ["bundled"] }
+zip = "2"
+image = "0.25"
+eframe = "0.29"
+egui = "0.29"
+rcgen = "0.13"
+qrcode = "0.14"
+time = { version = "0.3", features = ["local-offset", "formatting", "parsing"] }
+windows = { version = "0.58", features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Direct2D",
+  "Win32_Graphics_Direct2D_Common",
+  "Win32_Graphics_Direct3D",
+  "Win32_Graphics_Direct3D10",
+  "Win32_Graphics_Direct3D11",
+  "Win32_Graphics_DirectWrite",
+  "Win32_Graphics_Dxgi",
+  "Win32_Graphics_Dxgi_Common",
+  "Win32_Graphics_Gdi",
+  "Win32_Graphics_Imaging",
+  "Win32_Media_MediaFoundation",
+  "Win32_Media_Audio",
+  "Win32_Media_Audio_Endpoints",
+  "Win32_System_Com",
+  "Win32_System_Com_StructuredStorage",
+  "Win32_System_DataExchange",
+  "Win32_System_LibraryLoader",
+  "Win32_System_Memory",
+  "Win32_System_ProcessStatus",
+  "Win32_System_Registry",
+  "Win32_System_Threading",
+  "Win32_Security",
+  "Win32_Storage_FileSystem",
+  "Win32_UI_Controls_Dialogs",
+  "Win32_UI_HiDpi",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+  "Media_Ocr",
+  "Foundation_Numerics",
+  "Graphics_Imaging",
+  "Storage_Streams",
+] }
+
+[workspace.lints.cargo]
+unused_dependencies = "allow"
+unused_workspace_dependencies = "allow"
+
+[profile.release]
+# B8：supervisor 主循环要 catch_unwind 落日志并让子进程自退，不能用 abort；子进程 panic 也走 unwind + 心跳自愈
+panic = "unwind"
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

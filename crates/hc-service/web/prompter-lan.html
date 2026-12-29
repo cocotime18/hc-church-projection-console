@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HC投影 · 提词器</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden;
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; }
+  #wrap { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  #top { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 8px 14px;
+    color: rgba(255,255,255,.55); font-size: 13px; letter-spacing: .04em; }
+  #top .sp { flex: 1; }
+  #top button { background: rgba(255,255,255,.1); color: #fff; border: 0; border-radius: 8px;
+    padding: 8px 14px; font-size: 15px; min-width: 44px; }
+  #stage { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center;
+    padding: 1.2vh 2vw 0.4vh; overflow: hidden; }
+  /* 排版（修旧版 5 字一行）：不强制断字，只在装不下时按词/字换行，整块由 JS 自适配字号铺满屏幕 */
+  #nowText { width: 100%; max-width: 96vw; margin: 0; text-align: center; font-weight: 800;
+    line-height: 1.18; letter-spacing: .01em; white-space: pre-wrap; overflow-wrap: break-word;
+    word-break: normal; hyphens: none; }
+  #nowText.empty { color: rgba(255,255,255,.45); }
+  #next { flex: 0 0 auto; text-align: center; color: rgba(255,255,255,.38); font-size: 15px;
+    line-height: 1.35; padding: 0 3vw 1.6vh; max-height: 16vh; overflow: hidden;
+    white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; }
+  #hint { position: fixed; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 11px;
+    color: rgba(255,255,255,.22); pointer-events: none; }
+  #conn { position: fixed; left: 10px; bottom: 8px; font-size: 11px; color: rgba(255,255,255,.3); }
+  #conn.off { color: #ffb020; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="top">
+    <span id="pMode">提词</span>
+    <button id="btnPrev" title="上一页 (←)">◀</button>
+    <span id="pPage">- / -</span>
+    <button id="btnNext" title="下一页 (→ / 空格)">▶</button>
+    <span class="sp"></span>
+    <span id="itemName"></span>
+  </div>
+  <div id="stage"><div id="nowText" class="empty">连接中…</div></div>
+  <div id="next"></div>
+</div>
+<div id="conn">连接中…</div>
+<div id="hint"></div>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var nowEl = $('nowText'), nextEl = $('next'), pageEl = $('pPage'), nameEl = $('itemName');
+  var connEl = $('conn');
+  var lastPageRev = '';
+  var state = null, pollTimer = null, online = false;
+  // 鉴权：URL 带 ?token=xxx 时，所有接口请求自动带令牌（没开令牌时为空，不影响）
+  var TOKEN = (location.search.match(/[?&]token=([^&]+)/) || [])[1] || '';
+  function withToken(u) { return TOKEN ? u + (u.indexOf('?') >= 0 ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN) : u; }
+  var POLL_MS = 800;
+
+  function setConn(ok, msg) {
+    online = ok;
+    connEl.className = ok ? '' : 'off';
+    connEl.textContent = ok ? ('已连接 · ' + msg) : msg;
+  }
+
+  // 自适配铺满：二分找最大字号，使整段文字既不横向溢出也不纵向溢出（换行只在必要处发生）
+  function fitText() {
+    var stage = $('stage');
+    var availW = stage.clientWidth - 8, availH = stage.clientHeight - 4;
+    if (availW <= 0 || availH <= 0) return;
+    var text = nowEl.textContent || '';
+    var lo = 12, hi = Math.max(24, Math.min(420, availH));
+    var lines = text.split('\n').length;
+    // 起始上界：一行一个字都放不下就不必更大
+    hi = Math.min(hi, Math.floor(availH / Math.max(1, lines) / 1.18) + 24);
+    var best = lo;
+    for (var i = 0; i < 14; i++) {
+      var mid = Math.floor((lo + hi) / 2);
+      nowEl.style.fontSize = mid + 'px';
+      nowEl.style.maxWidth = Math.min(availW, Math.floor(availW)) + 'px';
+      var ok = nowEl.scrollHeight <= availH + 1 && nowEl.scrollWidth <= availW + 1;
+      if (ok) { best = mid; lo = mid + 1; } else { hi = mid - 1; }
+      if (lo > hi) break;
+    }
+    nowEl.style.fontSize = best + 'px';
+  }
+
+  function render(st) {
+    state = st;
+    var cur = st.current || '';
+    nowEl.textContent = cur || '（空白页）';
+    nowEl.className = cur ? '' : 'empty';
+    nextEl.textContent = st.next ? ('下一段：' + st.next) : '';
+    var total = st.pageTotal || 1, idx = (st.pageIndex || 0) + 1;
+    pageEl.textContent = idx + ' / ' + total;
+    nameEl.textContent = st.itemName || '';
+    document.title = '提词 ' + idx + '/' + total + (st.itemName ? ' · ' + st.itemName : '');
+    fitText();
+  }
+
+  function fetchState() {
+    var t = Date.now();
+    return fetch(withToken('/api/prompter/state?ts=' + t), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (st) {
+        setConn(true, (st.pageTotal || 1) + ' 页');
+        // 页面版本哨兵：服务端页面变了（升级）就自动 reload，避免「控制台变了电视不变」
+        if (st.pageRev && lastPageRev && st.pageRev !== lastPageRev) { location.reload(); return; }
+        if (st.pageRev) lastPageRev = st.pageRev;
+        render(st);
+      })
+      .catch(function () {
+        setConn(false, '连接中断，重连中…');
+      });
+  }
+
+  function step(dir) {
+    var body = JSON.stringify({ dir: dir });
+    fetch(withToken('/api/prompter/step?ts=' + Date.now()), { method: 'POST', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' }, body: body })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (st) { if (st && st.ok) { setConn(true, (st.pageTotal || 1) + ' 页'); render(st); } })
+      .catch(function () { setConn(false, '连接中断，重连中…'); });
+  }
+
+  // 轮询兜底：电视浏览器 WebSocket 被路由拦掉/不支持也能用；标签页切回前台立刻补拉
+  function startPoll() {
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(function () {
+      if (document.hidden) return;
+      fetchState();
+    }, POLL_MS);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) fetchState(); });
+  window.addEventListener('online', fetchState);
+  window.addEventListener('resize', function () { if (state) fitText(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') {
+      e.preventDefault(); step(1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault(); step(-1);
+    } else if (e.key === 'f' || e.key === 'F') {
+      if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+    }
+  });
+  $('btnPrev').addEventListener('click', function () { step(-1); });
+  $('btnNext').addEventListener('click', function () { step(1); });
+  // 触屏：左半屏上一页，右半屏下一页
+  var stage = $('stage');
+  stage.addEventListener('click', function (e) {
+    step(e.clientX < window.innerWidth / 2 ? -1 : 1);
+  });
+  if (window.EventSource) {
+    try {
+      var es = new EventSource(withToken('/api/stream'));
+      es.onmessage = function () { fetchState(); };
+    } catch (e) { /* 轮询兜底 */ }
+  }
+  fetchState();
+  startPoll();
+})();
+</script>
+</body>
+</html>

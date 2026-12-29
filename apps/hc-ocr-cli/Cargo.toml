@@ -1,0 +1,20 @@
+[package]
+name = "hc-ocr-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "hc-ocr.exe：按需一次性 OCR 进程，stdout 输出一层 JSON 后退出"
+
+[[bin]]
+name = "hc-ocr-cli"
+path = "src/main.rs"
+
+[dependencies]
+hc-ocr.workspace = true
+hc-base.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,22 @@
+[package]
+name = "hc-media-svc"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "hc-media.exe：音频引擎进程（BGM / 音频节目 / 闪避）"
+
+[[bin]]
+name = "hc-media-svc"
+path = "src/main.rs"
+
+[dependencies]
+hc-media.workspace = true
+hc-ipc.workspace = true
+hc-base.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

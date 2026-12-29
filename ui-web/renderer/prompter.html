@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>提词器 · 聚会总控</title>
+<style>
+  :root{
+    --bg:#000;
+    --ink:#fff;
+    --muted:rgba(255,255,255,.32);
+    --red:rgba(255,255,255,.22);
+    --font:"Noto Sans SC","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;background:var(--bg);overflow:hidden}
+  body{font-family:var(--font);color:var(--ink);cursor:none;user-select:none}
+  #app{position:fixed;inset:0;overflow:hidden;background:var(--bg)}
+  #stage{position:absolute;inset:0;display:block;padding:0;overflow:hidden;background:var(--bg)}
+  #canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;max-width:none;max-height:none}
+  #now{display:none}
+  #nowText{width:100%;min-width:0;max-width:100%;text-align:center;font-weight:900;line-height:1.14;
+    letter-spacing:.015em;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;
+    text-shadow:0 3px 18px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.5)}
+  #nowText.empty{font-weight:600;color:var(--muted);font-size:6vh!important}
+  #meta{position:fixed;right:2.2vw;bottom:1.7vh;font-size:12px;line-height:1;
+    letter-spacing:.08em;color:var(--muted);font-variant-numeric:tabular-nums;
+    pointer-events:none}
+  #conn{position:fixed;left:2.2vw;bottom:1.7vh;display:flex;align-items:center;gap:7px;
+    font-size:11px;letter-spacing:.06em;color:rgba(255,255,255,.28);pointer-events:none;
+    opacity:0;transition:opacity .3s}
+  #conn.show{opacity:1}
+  #conn i{width:7px;height:7px;border-radius:50%;background:#64d8c4}
+  #conn.off i{background:var(--red)}
+  #conn.off{color:var(--red)}
+  #flash{position:fixed;left:50%;bottom:9vh;transform:translateX(-50%);
+    padding:10px 16px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.82);
+    border-radius:6px;color:rgba(255,255,255,.65);font-size:12px;letter-spacing:.06em;
+    opacity:0;transition:opacity .2s;pointer-events:none}
+  #flash.show{opacity:1}
+  @media (max-aspect-ratio:4/3){
+    #stage{padding:0}
+  }
+  /* 老电视 WebView 不认 inset 简写（Chrome 87 才有）；缺了它 #app/#stage 会变成 0 尺寸，整页全黑。 */
+  @supports not (inset: 0){
+    #app,#stage,#canvas{top:0;right:0;bottom:0;left:0}
+  }
+  /* 独立提词模式（?mode=independent）底栏与编辑器；固定模式不启用。 */
+  #pbar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 16px;background:rgba(0,0,0,.82);border-top:1px solid rgba(255,255,255,.18);z-index:30}
+  #pbar[hidden]{display:none}
+  #pbar button{cursor:pointer;font:inherit;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.26);border-radius:6px;padding:7px 14px;letter-spacing:.05em}
+  #pbar button:hover{background:rgba(255,255,255,.2)}
+  #pbar button.on{background:rgba(255,255,255,.28);border-color:rgba(255,255,255,.55)}
+  #pMode{font-size:12px;letter-spacing:.06em;color:var(--muted)}
+  #pPage{font-size:14px;font-variant-numeric:tabular-nums;min-width:76px;text-align:center}
+  #pEditor{position:fixed;top:0;right:0;bottom:0;left:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:4vh 4vw;background:rgba(0,0,0,.82)}
+  #pEditor[hidden]{display:none}
+  .pedit-box{width:min(1100px,96vw);height:min(640px,88vh);display:flex;flex-direction:row;gap:10px;background:#141414;border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:14px}
+  .pedit-left{width:36%;min-width:120px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+  .pedit-main{width:64%;min-width:0;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+  .pedit-left-head{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap}
+  .pedit-left-head button{padding:6px 9px;font-size:12px}
+  .pedit-left-head button:disabled{opacity:.35;cursor:not-allowed}
+  .pedit-menu{position:fixed;z-index:60;min-width:120px;padding:6px;background:#1d1d1d;border:1px solid rgba(255,255,255,.25);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:2px}
+  .pedit-menu[hidden]{display:none}
+  .pedit-menu button{text-align:left;background:transparent;border:0;border-radius:5px;padding:8px 10px;font-size:13px}
+  .pedit-menu button:hover{background:rgba(255,255,255,.12)}
+  .pedit-menu button:disabled{opacity:.3;cursor:not-allowed}
+  .pedit-list{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:6px}
+  .pedit-row{height:48px;flex:0 0 48px;padding:6px 10px;border:1px solid rgba(255,255,255,.16);border-radius:6px;cursor:pointer;overflow:hidden;display:flex;flex-direction:row;align-items:flex-start;gap:8px}
+  .pedit-row .pedit-no{flex:0 0 42px;font-size:12px;line-height:1.3;color:var(--muted)}
+  .pedit-row .pedit-snippet{flex:1;min-width:0;font-size:12.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all}
+  .pedit-row.on{background:rgba(96,165,250,.18);border-color:rgba(96,165,250,.55)}
+  .pedit-right-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+  .pedit-mode-tag{font-size:12px;color:var(--muted)}
+  #pCur{font-size:13px;font-variant-numeric:tabular-nums}
+  .pedit-box button{cursor:pointer;font:inherit;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.26);border-radius:6px;padding:7px 12px}
+  #pText{flex:1;min-width:0;width:100%;font:inherit;font-size:15px;line-height:1.6;color:#fff;background:#0d0d0d;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:12px;resize:none;outline:none;white-space:pre-wrap;cursor:text;overflow-y:auto}
+  .pedit-foot{display:flex;justify-content:flex-end;gap:10px;flex-shrink:0}
+  @media (max-width:700px){
+    .pedit-box{padding:8px;gap:8px}
+    .pedit-left{min-width:100px}
+    .pedit-left-head{gap:4px}
+    .pedit-left-head button{padding:4px 5px;font-size:11px;letter-spacing:0}
+    .pedit-foot{gap:6px}
+    .pedit-foot button{padding:6px 8px;font-size:12px}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage"><canvas id="canvas"></canvas></div>
+  <div id="meta"></div>
+  <div id="conn"><i></i><span>连接中断 · 保留最后一帧</span></div>
+  <div id="flash"></div>
+</div>
+<!-- 独立提词模式（?mode=independent）底栏与编辑器；固定模式不启用。 -->
+<div id="pbar" hidden>
+  <button id="pPrev" type="button">上一页</button>
+  <span id="pMode">小品模式</span>
+  <span id="pPage"></span>
+  <button id="pNext" type="button">下一页</button>
+  <button id="pEdit" type="button">编辑</button>
+  <button id="pAudYouth" type="button" aria-pressed="false">青年</button>
+  <button id="pAudElder" type="button" aria-pressed="false">老年</button>
+</div>
+<div id="pEditor" hidden>
+  <div class="pedit-box">
+    <div class="pedit-left">
+      <div class="pedit-left-head">
+        <button id="pAdd" type="button">＋ 新增页</button>
+        <button id="pDup" type="button">⧉ 复制本页</button>
+        <button id="pUp" type="button">↑ 上移</button>
+        <button id="pDown" type="button">↓ 下移</button>
+        <button id="pDel" type="button">✕ 删除本页</button>
+        <button id="pAuto" type="button" title="按当前青年/老年样式重新分页">自动分页</button>
+      </div>
+      <div class="pedit-list" id="pList"></div>
+    </div>
+    <div class="pedit-main">
+      <div class="pedit-right-head">
+        <span class="pedit-mode-tag">小品模式</span>
+        <span id="pCur"></span>
+      </div>
+      <textarea id="pText" spellcheck="false"></textarea>
+      <div class="pedit-foot">
+        <button id="pSave" type="button">保存并播放</button>
+        <button id="pCancel" type="button">取消</button>
+      </div>
+    </div>
+  </div>
+  <div class="pedit-menu" id="pMenu" hidden>
+    <button id="pMenuUp" type="button">↑ 上移</button>
+    <button id="pMenuDown" type="button">↓ 下移</button>
+    <button id="pMenuDup" type="button">⧉ 复制</button>
+    <button id="pMenuDel" type="button">✕ 删除</button>
+  </div>
+</div>
+<script>
+(() => {
+  /* 老电视浏览器的兜底：没有 URLSearchParams / fetch 时，页面会整段脚本报错、直接黑屏。
+     这里补最简实现，保证小米等电视自带浏览器也能跑。 */
+  if (!window.URLSearchParams) {
+    window.URLSearchParams = function (s) {
+      var q = String(s || '')
+      this.get = function (k) {
+        var m = new RegExp('[?&]' + k + '=([^&]*)').exec(q)
+        return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : null
+      }
+    }
+  }
+  function req (url, method) {
+    return new Promise(function (resolve, reject) {
+      try {
+        var x = new XMLHttpRequest()
+        x.open(method || 'GET', url, true)
+        x.timeout = 6000
+        x.onload = function () { resolve({ ok: x.status >= 200 && x.status < 300, status: x.status, text: x.responseText }) }
+        x.onerror = function () { reject(new Error('network')) }
+        x.ontimeout = function () { reject(new Error('timeout')) }
+        x.send()
+      } catch (e) { reject(e) }
+    })
+  }
+  function getJson (url) {
+    return req(url).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status)
+      return JSON.parse(r.text)
+    })
+  }
+  const $ = id => document.getElementById(id)
+  const token = new URLSearchParams(location.search).get('token') || ''
+  const withToken = url => url + (url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(token)
+  const IS_INDEP = new URLSearchParams(location.search).get('mode') === 'independent'
+  const CONTROLS = String(new URLSearchParams(location.search).get('controls') || '') === '1'
+  function resolveAudience () {
+    if (IS_INDEP) {
+      try {
+        var saved = String(localStorage.getItem('prompterIndepAudience') || '').toLowerCase()
+        if (saved === 'youth' || saved === 'elder') return saved
+      } catch (e) {}
+    }
+    var a = String(new URLSearchParams(location.search).get('audience') || '').toLowerCase()
+    if (a === 'youth' || a === 'elder') return a
+    return 'youth'
+  }
+  let audience = resolveAudience()
+  let pageRevSeen = ''
+  const stage = $('stage')
+  const canvasEl = $('canvas')
+  const ctx = canvasEl.getContext('2d')
+  const metaEl = $('meta')
+  const connEl = $('conn')
+  const flashEl = $('flash')
+  const THEMES = {
+    black: { bg: '#000000', ink: '#ffffff', muted: 'rgba(255,255,255,.22)', label: '黑底白字' }
+  }
+  let theme = THEMES.black
+
+  function applyTheme () {
+    theme = THEMES.black
+    document.documentElement.style.setProperty('--bg', theme.bg)
+    document.documentElement.style.setProperty('--ink', theme.ink)
+    document.documentElement.style.setProperty('--muted', theme.muted)
+    window.__prompterTheme = 'black'
+    if (state) scheduleFit()
+  }
+  let state = null
+  applyTheme()
+  let sig = ''
+  let plan = null
+  let planRev = ''
+  let source = null
+  let pollId = null
+  let booted = false
+  let lastDataAt = Date.now()   /* 最近一次真的收到帧的时间：判断「断线」只看它 */
+  let fitTimer = null
+
+  const sample = {
+    seriesName: '未连接',
+    itemIndex: 0, itemTotal: 18, pageIndex: 0, pageTotal: 1,
+    itemName: '',
+    current: '未连接控制台\n请确认控制台正在运行'
+  }
+
+  function flash (msg) {
+    flashEl.textContent = msg
+    flashEl.classList.add('show')
+    clearTimeout(flash._t)
+    flash._t = setTimeout(() => flashEl.classList.remove('show'), 1600)
+  }
+
+  function setConnection (ok) {
+    /* 只有「真的很久没收到帧」才算断线。
+       以前 SSE 每重连一次都会走一次 onerror，画面明明还在跟着翻页，
+       左下角却一直挂着红字「连接中断 · 保留最后一帧」，看着像坏了。 */
+    if (!ok && Date.now() - lastDataAt < 12000) ok = true
+    connEl.classList.toggle('off', !ok)
+    connEl.classList.toggle('show', !ok && booted)
+  }
+
+  function loadPlan (revision) {
+    if (plan && String(revision || '') === planRev) return Promise.resolve()
+    return getJson(withToken('/api/plan?ts=' + Date.now()))
+      .then(data => {
+        if (!data || !data.ok || !data.plan) return
+        plan = data.plan
+        planRev = String(data.revision == null ? (revision || '') : data.revision)
+        if (state) scheduleFit()
+      })
+      .catch(() => {})
+  }
+
+  const isMini = String(new URLSearchParams(location.search).get('mini') || '') === '1'
+  /* 歌词项判定：歌曲/诗班这两类页要连续往下取歌词，不按“只显示当前页”切。
+     2026-12-14 老板报“歌词也错乱了，点这个提词器显示第二行开始”，
+     原因是歌曲在控制台里第 0 页是“歌名”页、第 1 页才是第一段，
+     而提词器只认 sections（没有歌名页），页码整体差了一位。 */
+  function lyricItemOf (it) {
+    if (!it) return false
+    if (it.type === 'poem') return true
+    if (Array.isArray(it.poemSections) && it.poemSections.some(sec => sec && String(sec.lines || '').trim())) return true
+    return !!it.songLike
+  }
+  /* 歌曲在控制台的分页比 sections 多一页“歌名”，取词时要把这一页减掉，
+     否则选第 1 段、提词器却从第 2 段开始。 */
+  function pageOffsetOf (it) {
+    if (!it || it.type !== 'poem') return 0
+    const hasSecs = (Array.isArray(it.sections) && it.sections.length) ||
+      (Array.isArray(it.poemSections) && it.poemSections.length)
+    return hasSecs ? 1 : 0
+  }
+  /* 2026-12-15 重写（副本 2）：
+     电视一屏只由「当前页」决定 —— 青年显示当前页 + 下一页（2 页），中老年只显示当前页（1 页）。
+     ⛔ 不再把页码折成 1-2 / 3-4 的死对子：那样点第 2 页和第 1 页是同一屏，老板看到的就是“点歌词没反应”。
+     现在点哪一页，哪一页就一定在屏幕最上面，下一次点击一定看得到变化。 */
+  const inkOf = t => String(t).replace(/\s/g, '').length
+  /* ≤6 字的短行并到相邻行；只是并排版，不删字、不删重复行。 */
+  function mergeShort5 (text) {
+    const src = String(text || '').split('\n').map(v => v.trim()).filter(Boolean)
+    const out = []
+    for (let i = 0; i < src.length; i++) {
+      const cur = src[i]
+      if (inkOf(cur) <= 6 && out.length) { out[out.length - 1] += '　' + cur; continue }
+      if (inkOf(cur) <= 6 && !out.length && i + 1 < src.length) { out.push(cur + '　' + src[i + 1]); i++; continue }
+      out.push(cur)
+    }
+    return out.join('\n')
+  }
+  /* 提词器只排版，不改字：不做重复行删除、不拼跨页标题。 */
+  function prompterText (s) {
+    if (!s) return ''
+    const item = plan && Array.isArray(plan.items) ? plan.items[s.itemIndex] : null
+    // 歌曲项的文字存在 sections 里（控制台一直这么存），lines 只有文本项才有。
+    /* 歌曲页的文字有三种存法，按优先级取：
+       ① 文本项的 lines（控制台「歌词」视图直接改的就是它，页数也按它算）；
+       ② 歌库导入的 poemSections（新加的歌常常只有这个，lines 是空的）；
+       ③ 诗歌项的 sections。
+       ⛔ 只认 ① 和 ③ 的旧写法，会让“随便新加一首歌”在提词器上完全空白。 */
+    const pageLines = (function (it) {
+      if (!it) return []
+      if (Array.isArray(it.lines) && it.lines.length) return it.lines
+      const secs = (Array.isArray(it.poemSections) && it.poemSections.length)
+        ? it.poemSections
+        : ((Array.isArray(it.sections) && it.sections.length) ? it.sections : null)
+      if (secs) {
+        return secs
+          .map(function (sec) {
+            if (!sec) return ''
+            return (Array.isArray(sec.lines) ? sec.lines.join('\n') : String(sec.lines || '')).trim()
+          })
+          .filter(Boolean)
+      }
+      return []
+    })(item)
+    const isLyric = lyricItemOf(item)
+    const pageOff = pageOffsetOf(item)
+    if (!pageLines.length) {
+      /* 控制台刚加的新节目还没写进磁盘 plan.json，提词页这边读不到条目；
+         用控制台随状态推来的当前页/下一页文字兜底，不能黑屏或显示上一项。 */
+      const cur = String(s.current || '').trim()
+      const nxt = String(s.next || '').trim()
+      return (audience === 'youth' && nxt) ? [cur, nxt].filter(Boolean).join('\n') : cur
+    }
+    const last = pageLines.length - 1
+    /* 诗歌项的分页比 sections 多一页「歌名」：第 0 页只显示歌名。
+       ⛔ 旧写法把第 0 页也夹到第 1 段，点第 0 页和第 1 页是同一屏，看着就是“点了没反应”。 */
+    if (pageOff && Number(s.pageIndex || 0) < pageOff) {
+      return String((item && item.name) || s.current || '')
+    }
+    /* 页码夹在合法范围里：越界时退回最后一页，不能落回 s.current（那是上一页的旧字，看着就是“没动”）。 */
+    const curIdx = Math.min(last, Math.max(0, Number(s.pageIndex || 0) - pageOff))
+    if (audience === 'elder') {
+      const elderText = String(pageLines[curIdx] || '').trim()
+      return elderText ? mergeShort5(elderText) : String(s.current || '')
+    }
+    /* 非歌词页：只显示当前这一页（老板 2026-12-14 定，未被本次改动影响）。 */
+    if (!isLyric) {
+      const one = String(pageLines[curIdx] || '').trim()
+      return one ? mergeShort5(one) : String(s.current || '')
+    }
+    /* 青年歌词：当前页 + 下一页，最多 2 页。任何页面都不去重，重复副歌原样保留。 */
+    const pages = []
+    for (let i = curIdx; i <= last && pages.length < 2; i++) {
+      const text = String(pageLines[i] || '').trim()
+      if (!text) continue
+      pages.push(text)
+    }
+    if (pages.length) return pages.map(mergeShort5).join('\n')
+    return String(s.current || '')
+  }
+
+  const PROMPTER_FONT = '"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif'
+  const NO_LINE_START = '，。！？；：、）》」』】…,.!?;:)]}'
+  const NO_LINE_END = '（《「『【“‘([{'
+
+  // 按“剩余文字均分到剩余行”的目标宽度断行，而不是先按标点切短句。
+  // 这样每一行都接近满宽，不会出现一行只有几个字、右侧一大片空白；
+  // 标点优先只作为目标宽度附近的落点，仍保证句号/逗号不孤零零跑到下一行行首。
+  function wrapOneBalanced (text, maxW) {
+    text = String(text == null ? '' : text)
+    if (!text) return ['']
+    if (ctx.measureText(text).width <= maxW + 2) return [text]
+    // 先按标点切成“语义小块”，再按目标宽度把小块拼行。这样既铺满宽度，
+    // 又不会把“什么”“衣裳”这类词从中间劈开；只有单个小块本身超宽才逐字折。
+    const segs = []
+    let curSeg = ''
+    const stops = '，。！？；：、'
+    for (let i = 0; i < text.length; i++) {
+      const ch = text.charAt(i)
+      curSeg += ch
+      if (stops.indexOf(ch) >= 0) {
+        segs.push(curSeg)
+        curSeg = ''
+      }
+    }
+    if (curSeg) segs.push(curSeg)
+    const totalW = ctx.measureText(text).width
+    const lineCount = Math.max(2, Math.ceil(totalW / maxW))
+    const target = totalW / lineCount
+    const out = []
+    let cur = ''
+    function flush () {
+      if (cur) { out.push(cur); cur = '' }
+    }
+    for (let i = 0; i < segs.length; i++) {
+      const seg = segs[i]
+      const segW = ctx.measureText(seg).width
+      if (segW > maxW + 2) {
+        flush()
+        const sub = wrapCharsBalanced(seg, maxW)
+        for (let k = 0; k < sub.length - 1; k++) out.push(sub[k])
+        cur = sub.length ? sub[sub.length - 1] : ''
+        continue
+      }
+      const cand = cur + seg
+      const candW = ctx.measureText(cand).width
+      if (cur && candW > maxW + 2) {
+        flush()
+        cur = seg
+        continue
+      }
+      // 当前行已经接近目标宽度，再加这一块会明显超出目标：断在当前标点后。
+      if (cur && ctx.measureText(cur).width >= target * 0.78 && candW > target * 1.08) {
+        flush()
+        cur = seg
+        continue
+      }
+      cur = cand
+    }
+    flush()
+    // 末行太短且能和上一行合并时合并，避免最后一行只剩一个词。
+    if (out.length >= 2) {
+      const last = out[out.length - 1]
+      const prev = out[out.length - 2]
+      if (ctx.measureText(last).width < maxW * 0.35 &&
+        ctx.measureText(prev + last).width <= maxW * 1.04) {
+        out[out.length - 2] = prev + last
+        out.pop()
+      }
+    }
+    return out.length ? out : [text]
+  }
+
+  // 仅用于单个超长语义块（整句没有标点）的兜底折行。
+  function wrapCharsBalanced (text, maxW) {
+    const out = []
+    let rest = String(text || '')
+    let guard = 0
+    while (rest && guard++ < 800) {
+      const linesLeft = Math.max(1, Math.ceil(ctx.measureText(rest).width / maxW))
+      const target = ctx.measureText(rest).width / linesLeft
+      let width = 0
+      let cut = 0
+      let punct = 0
+      for (let i = 0; i < rest.length; i++) {
+        const ch = rest.charAt(i)
+        const cw = ctx.measureText(ch).width
+        if (width + cw > maxW + 2) break
+        width += cw
+        cut = i + 1
+        if (width >= target * 0.84 && '，。！？；：、'.indexOf(ch) >= 0) {
+          punct = i + 1
+          break
+        }
+        if (width >= target * 1.1) break
+      }
+      if (punct) cut = punct
+      if (cut < 1) cut = 1
+      while (cut < rest.length && NO_LINE_START.indexOf(rest.charAt(cut)) >= 0 &&
+        ctx.measureText(rest.slice(0, cut + 1)).width <= maxW * 1.02) cut++
+      if (cut > 1 && NO_LINE_END.indexOf(rest.charAt(cut - 1)) >= 0) cut--
+      out.push(rest.slice(0, cut).trim())
+      rest = rest.slice(cut).trim()
+    }
+    if (rest) out.push(rest)
+    return out
+  }
+
+  function wrapTextToWidth (textLines, maxW) {
+    const out = []
+    for (let i = 0; i < textLines.length; i++) {
+      const logical = String(textLines[i] == null ? '' : textLines[i])
+      if (!logical) continue
+      const parts = wrapOneBalanced(logical, maxW)
+      for (let j = 0; j < parts.length; j++) {
+        if (parts[j]) out.push(parts[j])
+      }
+    }
+    return out
+  }
+
+  // 固定 16:9 设计画布（按 75 寸电视 1920×1080 的比例）。所有字号、边距、折行都在
+  // 1920×1080 坐标系里算，再整体等比缩放到窗口；所以小窗预览和电视大屏是同一页，
+  // 不会因为窗口宽高比不同而把字排成另一个样子。底栏只在 controls=1 时占用高度，
+  // 画布缩放到它上方，永不压在文字上。
+  const DESIGN_W = 1920
+  const DESIGN_H = 1080
+  /* 文字层排版策略（老板 2026-12-14 要看两个示例再定，默认 A）：
+     A 撑满画框：左右留 4.5%、上下留 5%，行距 1.08；
+     B 更大字：左右留 3%、上下留 3.5%，行距 1.00（行更紧、字更大）。 */
+  const FIT = { padX: 0.045, padY: 0.05, ls: 1.08 }
+  /* true = 允许为了让字更大而在长句中间按字折行（可能拆词）；
+     false = 只在标点处断行，不拆词（字号会被最长那句压小一些）。
+     老板 2026-12-14 先看两个示例再定，这里先按 false（不断词）出货。 */
+  const FIT_SPLIT = false
+
+  /* 大屏原图模式：短页（12 字以内、非歌曲/非经文）直接把投影窗那一页的截图铺满画布，
+     不再重排文字。版本号一变就换图；版本号为空立刻回到文字层，绝不把上一页的图留在屏上。 */
+  let shotImg = null
+  let shotSrc = ''
+  function shotRevOf (s) { return s && s.shotRev ? String(s.shotRev) : '' }
+  function shotModeOn () {
+    const t = String((state && state.itemType) || '')
+    if (t === 'poem' || t === 'bible') return false
+    return !!(state && shotRevOf(state))
+  }
+  function shotUrlNow () {
+    if (!shotModeOn()) return ''
+    return withToken('/api/shot?v=' + encodeURIComponent(shotRevOf(state)))
+  }
+  function drawShot (url, w, h) {
+    if (shotSrc !== url) {
+      shotSrc = url
+      shotImg = null
+      const im = new Image()
+      im.onload = () => { if (shotSrc === url) { shotImg = im; scheduleFit() } }
+      im.onerror = () => { if (shotSrc === url) shotImg = null }
+      im.src = url
+    }
+    ctx.fillStyle = '#000'
+    ctx.fillRect(0, 0, w, h)
+    if (!shotImg) {
+      ctx.fillStyle = 'rgba(255,255,255,.42)'
+      ctx.font = '600 40px "Microsoft YaHei",sans-serif'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText('正在取大屏原图…', w / 2, h / 2)
+      return
+    }
+    // 等比缩放居中，整页都看得见（不裁边）
+    const k = Math.min(w / shotImg.width, h / shotImg.height)
+    const dw = shotImg.width * k
+    const dh = shotImg.height * k
+    ctx.drawImage(shotImg, (w - dw) / 2, (h - dh) / 2, dw, dh)
+  }
+
+  function fitText () {
+    const barH = (IS_INDEP && CONTROLS && pbarEl && !pbarEl.hidden) ? Math.max(0, pbarEl.offsetHeight || 0) : 0
+    const boxW = Math.max(80, window.innerWidth || stage.clientWidth || 80)
+    const boxH = Math.max(80, (window.innerHeight || stage.clientHeight || 80) - barH)
+    let cssW = boxW
+    let cssH = cssW * DESIGN_H / DESIGN_W
+    if (cssH > boxH + 0.5) {
+      cssH = boxH
+      cssW = cssH * DESIGN_W / DESIGN_H
+    }
+    const w = DESIGN_W
+    const h = DESIGN_H
+    canvasEl.width = w
+    canvasEl.height = h
+    canvasEl.style.width = cssW + 'px'
+    canvasEl.style.height = cssH + 'px'
+    canvasEl.style.left = Math.max(0, (boxW - cssW) / 2) + 'px'
+    canvasEl.style.top = Math.max(0, (boxH - cssH) / 2) + 'px'
+    canvasEl.style.right = 'auto'
+    canvasEl.style.bottom = 'auto'
+    if (metaEl) metaEl.style.bottom = barH ? (barH + 10) + 'px' : ''
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.fillStyle = theme.bg
+    ctx.fillRect(0, 0, w, h)
+
+    const shot = shotUrlNow()
+    if (shot) {
+      drawShot(shot, w, h)
+      return
+    }
+
+    const raw = String(prompterText(state) || '').replace(/\r/g, '').trim()
+    if (!raw) {
+      // 小窗（mini=1）没内容时给一行灰字，别只剩一块黑；提词/投屏本身仍保持全黑。
+      if (isMini) {
+        ctx.fillStyle = 'rgba(255,255,255,.42)'
+        ctx.font = '600 40px "Microsoft YaHei",sans-serif'
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillText('等待前台内容…', w / 2, h / 2)
+      }
+      return
+    }
+    const padX = Math.round(w * FIT.padX)
+    const padY = Math.round(h * FIT.padY)
+    const availW = Math.max(80, w - padX * 2)
+    const availH = Math.max(80, h - padY * 2)
+    /* 硬上限：只比画宽宽一点点的一整句，可以压进左右留白里放成一行，
+       但任何时候都不许顶到画布边缘。 */
+    const hardW = Math.floor(w * 0.975)
+    const family = '"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif'
+
+    function displayLines (text) {
+      const rawLines = text.split('\n').map(v => v.trim()).filter(Boolean)
+      if (!rawLines.length) return ['']
+      if (rawLines.length <= 3) {
+        const chunks = []
+        for (const line of rawLines) {
+          const parts = line.split(/\s+/).filter(Boolean)
+          if (parts.length > 1) chunks.push(...parts)
+          else chunks.push(line)
+        }
+        if (chunks.length >= 3 && chunks.length <= 8) return chunks
+      }
+      return rawLines
+    }
+
+    let sourceLines = raw.split('\n').map(v => v.trim()).filter(Boolean)
+    if (IS_INDEP && audience === 'elder' && sourceLines.length) {
+      // 独立老年：和青年同一套排版，只保留当前页约 40% 的字。
+      // 按字符数取，不再按“行数前 1/3”切；短页（标题、片头）不足 24 字时整页保留。
+      const allText = sourceLines.join('').replace(/\s/g, '')
+      const keep = allText.length <= 24 ? allText.length : Math.max(1, Math.ceil(allText.length * 0.4))
+      let used = 0
+      const kept = []
+      for (let i = 0; i < sourceLines.length && used < keep; i++) {
+        const line = sourceLines[i]
+        const remain = keep - used
+        if (line.length <= remain) {
+          kept.push(line)
+          used += line.length
+        } else {
+          kept.push(line.slice(0, remain))
+          used = keep
+        }
+      }
+      if (kept.length) sourceLines = kept
+    }
+
+    /* 折行：按当前字号量宽度，整段文字每行都铺到接近同宽（不再先切成短句再排）。
+       老板 2026-12-14 报“字体太小、很少字就一行”：旧版先按 10px 折行再放大字号，
+       折出来的行在放大后必然超框，字号只能停在很小的值。这里改成“先定字号再折行”，
+       字号和行数一起二分，取能塞满画框的最大字号。 */
+    function mergeShortLines (src) {
+      const out = []
+      for (let i = 0; i < src.length; i++) {
+        const cur = String(src[i] == null ? '' : src[i])
+        const next = String(src[i + 1] == null ? '' : src[i + 1])
+        // 只有“1、”“2）”“一、”这种编号单独占一行时才并到下一行；标题不并
+        if (i + 1 < src.length && /^\s*[0-9０-９一二三四五六七八九十]{1,3}\s*[、.．)）:：]\s*$/.test(cur)) {
+          out.push(cur + next)
+          i++
+          continue
+        }
+        out.push(cur)
+      }
+      return out
+    }
+    /* 折行只断在标点上（，。！？；：、…），不再按宽度拦腰砍字；
+       一整句没有标点时，才按字兜底折行。 */
+    function splitSegments (line) {
+      const segs = []
+      const BRK = '，。！？；：、…—）)》」』】'
+      let cur = ''
+      for (const ch of line) {
+        cur += ch
+        if (BRK.indexOf(ch) >= 0) {
+          // “1、”“2）”的顿号是编号，不算断句点，否则会断出只有编号的一行
+          if (/^\s*[0-9０-９一二三四五六七八九十]{1,3}\s*[、.．)）:：]\s*$/.test(cur)) continue
+          segs.push(cur)
+          cur = ''
+        }
+      }
+      if (cur) segs.push(cur)
+      return segs.length ? segs : [line]
+    }
+    function wrapAt (fs, allowSplit) {
+      ctx.font = '900 ' + fs + 'px ' + family
+      const out = []
+      for (const line of mergeShortLines(sourceLines)) {
+        const segs = splitSegments(line)
+        let cur = ''
+        for (const seg of segs) {
+          const joined = cur + seg
+          if (ctx.measureText(joined).width <= availW + 2) { cur = joined; continue }
+          if (cur) { out.push(cur); cur = '' }
+          if (allowSplit && ctx.measureText(seg).width > availW + 2) {
+            const parts = wrapCharsBalanced(seg, availW)
+            for (let i = 0; i < parts.length - 1; i++) out.push(parts[i])
+            cur = parts[parts.length - 1] || ''
+          } else {
+            // 不让断词：整句照原样留成一行，由字号去迁就它
+            cur = seg
+          }
+        }
+        if (cur) out.push(cur)
+      }
+      return out.length ? out : ['']
+    }
+    function fitLines (allowSplit) {
+      let fs2 = 10
+      let ln2 = wrapAt(10, allowSplit)
+      let lo2 = 10
+      let hi2 = Math.max(12, Math.min(1000, Math.floor(availH * 1.2)))
+      for (let i = 0; i < 26; i++) {
+        const mid = (lo2 + hi2) / 2
+        const trial = wrapAt(mid, allowSplit)
+        let widest = 0
+        for (const l of trial) widest = Math.max(widest, ctx.measureText(l).width)
+        const totalH = trial.length * mid * FIT.ls
+        if (widest <= availW + 2 && totalH <= availH + 2) {
+          fs2 = mid; ln2 = trial; lo2 = mid
+        } else {
+          hi2 = mid
+        }
+      }
+      return { fs: Math.max(10, Math.floor(fs2)), lines: wrapAt(Math.max(10, Math.floor(fs2)), allowSplit) }
+    }
+    /* 2026-12-14 第二版（老板：“还是小字、还是俩字一行”）：非歌词页改走“大字铺满”排版。
+       ① 只有两三个字的短行并进上一行（“家事”不再单独占一行）；
+       ② 每行按“行宽均分”折行，行行接近满宽，不再出现一长句独占一行、右边一大片空白；
+       ③ 字号二分取能塞满画框的最大值，长句必须允许在句中按字折行——字才能放大。
+       歌词页沿用原来的整段折行，避免改动已经验收过的歌词画面。 */
+    const lyricPage = lyricItemOf(plan && Array.isArray(plan.items) ? plan.items[Number((state && state.itemIndex) || 0)] : null)
+    function mergeTinyLines (src) {
+      const list = src.slice()
+      const out = []
+      for (let i = 0; i < list.length; i++) {
+        const cur = String(list[i] == null ? '' : list[i]).trim()
+        if (!cur) continue
+        const ink = cur.replace(/\s/g, '').length
+        if (ink <= 3 && out.length) { out[out.length - 1] = out[out.length - 1] + '　' + cur; continue }
+        if (ink <= 3 && !out.length && i + 1 < list.length) { list[i + 1] = cur + '　' + String(list[i + 1] || ''); continue }
+        out.push(cur)
+      }
+      return out.length ? out : ['']
+    }
+    /* 把一段文字按“行宽均分”折成几行：先算出需要几行，再让每行宽度都接近
+       总宽/行数。这样不会出现“最后一行只剩两三个字”，也不会出现
+       “1、”这种编号被单独甩到一行。标点尽量落在行尾，落在行首的标点会被带上上一行。 */
+    function wrapBalancedUnit (text, maxW) {
+      text = String(text == null ? '' : text).trim()
+      if (!text) return ['']
+      /* 一整句只比画宽宽一点点时不要硬拆成两行（比如“欢迎弟兄姐妹们来参加。”
+         12 个字，拆两行就是 6/6，行短、还容易把词劈开）。只容许“刚刚超一点点”
+         （不超过 5%），长句该分行还是要分行，否则字号永远被它压着放不大。 */
+      const w0 = ctx.measureText(text).width
+      if (w0 <= maxW + 1) return [text]
+      if (w0 <= Math.min(hardW, Math.round(maxW * 1.05)) + 1) return [text]
+      const totalW = ctx.measureText(text).width
+      const n = Math.max(2, Math.ceil(totalW / maxW))
+      const target = totalW / n
+      /* 按“原子”拼行：一个汉字是一个原子；时间、数字、英文串（6:00-7:00）
+         整串算一个原子，绝不能被折行劈成 7:0 / 0。 */
+      const atoms = []
+      for (let i = 0; i < text.length;) {
+        const ch = text.charAt(i)
+        if (/[0-9A-Za-z]/.test(ch)) {
+          let j = i + 1
+          while (j < text.length && /[0-9A-Za-z:%\/.\-–—]/.test(text.charAt(j))) j++
+          atoms.push(text.slice(i, j))
+          i = j
+        } else {
+          atoms.push(ch)
+          i++
+        }
+      }
+      const wrapOnce = function (perLine) {
+        const res = []
+        let line = ''
+        let lineW = 0
+        for (let ai = 0; ai < atoms.length; ai++) {
+          const atom = atoms[ai]
+          const aw = ctx.measureText(atom).width
+          if (line && lineW + aw > maxW + 1) {
+            // 标点悬挂：句子读到行尾、下一个字是“，。！？”时，宁可让它压进右边
+            // 留白一点点，也不许标点跑到下一行行首。
+            if (NO_LINE_START.indexOf(atom.charAt(0)) >= 0 && lineW + aw <= hardW + 1) {
+              line += atom
+              lineW += aw
+              res.push(line)
+              line = ''
+              lineW = 0
+              continue
+            }
+            res.push(line)
+            line = ''
+            lineW = 0
+          }
+          if (!line && aw > maxW + 1) {
+            // 单个 ASCII 串本身就超屏（极长网址之类）：按字兜底
+            let rest = atom
+            while (rest) {
+              let take = 0
+              let w2 = 0
+              for (let k = 0; k < rest.length; k++) {
+                const cw = ctx.measureText(rest.charAt(k)).width
+                if (w2 + cw > maxW + 1) break
+                w2 += cw
+                take = k + 1
+              }
+              if (take < 1) take = 1
+              res.push(rest.slice(0, take))
+              rest = rest.slice(take)
+            }
+            continue
+          }
+          line += atom
+          lineW += aw
+          if (lineW >= perLine) { res.push(line); line = ''; lineW = 0 }
+        }
+        if (line) res.push(line)
+        return res
+      }
+      // 先按满宽塞；末行明显短就改成“按行数均分”，避免最后一行只剩两三个字
+      let out = wrapOnce(maxW)
+      if (out.length >= 2 && ctx.measureText(out[out.length - 1]).width < maxW * 0.7) {
+        out = wrapOnce(target)
+      }
+      if (out.length >= 2) {
+        const last = out[out.length - 1]
+        const prev = out[out.length - 2]
+        if (ctx.measureText(last).width < maxW * 0.45 &&
+          ctx.measureText(prev + last).width <= hardW + 1) {
+          out[out.length - 2] = prev + last
+          out.pop()
+        }
+      }
+      // 标点不落行首：行首是标点时并到上一行行尾
+      for (let i = 1; i < out.length; i++) {
+        while (out[i] && NO_LINE_START.indexOf(out[i].charAt(0)) >= 0 &&
+          ctx.measureText(out[i - 1] + out[i].charAt(0)).width <= maxW * 1.03) {
+          out[i - 1] += out[i].charAt(0)
+          out[i] = out[i].slice(1)
+        }
+      }
+      return out.length ? out : [text]
+    }
+    function layoutWide (fs) {
+      ctx.font = '900 ' + fs + 'px ' + family
+      const out = []
+      let shortN = 0
+      let midN = 0
+      let punctN = 0
+      let widest = 0
+      const units = mergeTinyLines(sourceLines)
+      for (const u of units) {
+        const parts = wrapBalancedUnit(u, availW)
+        for (let i = 0; i < parts.length; i++) {
+          const p = parts[i]
+          if (!p) continue
+          const pw = ctx.measureText(p).width
+          out.push(p)
+          widest = Math.max(widest, pw)
+          // 行首不许是标点（“，欢迎…”这种一眼就是没排好）
+          if (NO_LINE_START.indexOf(p.charAt(0)) >= 0) punctN++
+          const ratio = pw / availW
+          // 只有“被拆成好几行的那一段”才要求每行都填得满；
+          // 标题这类本来一行的短句不算。某一段的末行本来就会短一点，
+          // 只把“只剩两三个字”的算难看。
+          if (parts.length > 1) {
+            const isTail = i === parts.length - 1
+            if (ratio < (isTail ? 0.35 : 0.55)) shortN++
+            else if (!isTail && ratio < 0.8) midN++
+          }
+        }
+      }
+      return { lines: out.length ? out : [''], shortN, midN, punctN, widest, totalH: (out.length || 1) * fs * FIT.ls }
+    }
+    function fitWide () {
+      const hi = Math.max(14, Math.min(Math.floor(availH), Math.floor(h * 0.5)))
+      const scoreOf = (fs, t) => fs - 130 * t.shortN - 42 * t.midN - 70 * t.punctN
+      let best = null
+      for (let fs = hi; fs >= 12; fs -= 3) {
+        const t = layoutWide(fs)
+        if (t.widest > hardW + 2 || t.totalH > availH + 2) continue
+        const s = scoreOf(fs, t)
+        if (!best || s > best.score) best = { fs, score: s, lines: t.lines }
+      }
+      if (best) {
+        for (let d = -2; d <= 2; d++) {
+          const fs = best.fs + d
+          if (fs < 10) continue
+          const t = layoutWide(fs)
+          if (t.widest > hardW + 2 || t.totalH > availH + 2) continue
+          const s = scoreOf(fs, t)
+          if (s > best.score) best = { fs, score: s, lines: t.lines }
+        }
+      }
+      if (!best) {
+        const t = layoutWide(12)
+        best = { fs: 12, lines: t.lines }
+      }
+      return { fs: best.fs, lines: best.lines }
+    }
+    /* 2026-12-15 歌词专用：把字号顶到画框能放下的最大值。
+       两种排法各算一遍，取字号更大的那种：
+       ① 保住原歌词的换行（短句一行，读起来跟歌词本一致）；
+       ② 把整屏的词当成一条流，按宽度拼满每一行（四行一页的歌词一屏两页时，
+          8 行只能排 112 号；拼成 4 行能到 145 号，电视上差一大截）。
+       先按空格断（歌词的空格就是换气点），只有单个短语本身超宽才兜底拆字，
+       不会把「荣/耀」劈成两半。试排即最终行，不再二次重排。
+       ⛔ 不再用固定行数上限（6/5）：四行一页的歌词一屏两页就是 8 行，按 6 行判会直接
+       退回 10 号字，电视上就是一块黑。 */
+    function fitLyric () {
+      const hi = Math.max(12, Math.min(Math.floor(availH / FIT.ls), Math.floor(h * 0.62)))
+      const isCJK = ch => /[\u3400-\u9FFF\uF900-\uFAFF]/.test(ch)
+      const joinPhrase = (a, b) => {
+        if (!a) return b
+        return (isCJK(a.slice(-1)) && isCJK(b.charAt(0))) ? a + b : a + ' ' + b
+      }
+      const phrases = []
+      for (const u of sourceLines) {
+        for (const seg of String(u).split(/[\s\u3000]+/).filter(Boolean)) phrases.push(seg)
+      }
+      function layoutAt (fs, flow) {
+        ctx.font = '900 ' + fs + 'px ' + family
+        const out = []
+        let cur = ''
+        const flush = () => { if (cur) { out.push(cur); cur = '' } }
+        const put = seg => {
+          if (ctx.measureText(seg).width <= availW + 2) { cur = seg; return }
+          const parts = wrapBalancedUnit(seg, availW)
+          for (let k = 0; k < parts.length - 1; k++) if (parts[k]) out.push(parts[k])
+          cur = parts[parts.length - 1] || ''
+        }
+        if (flow) {
+          for (const seg of phrases) {
+            const joined = joinPhrase(cur, seg)
+            if (ctx.measureText(joined).width <= availW + 2) cur = joined
+            else { flush(); put(seg) }
+          }
+          flush()
+        } else {
+          for (const u of sourceLines) {
+            const segs = String(u).split(/[\s\u3000]+/).filter(Boolean)
+            for (const seg of segs) {
+              const joined = cur ? (cur + ' ' + seg) : seg
+              if (ctx.measureText(joined).width <= availW + 2) cur = joined
+              else { flush(); put(seg) }
+            }
+            flush()
+          }
+        }
+        let widest = 0
+        for (const l of out) widest = Math.max(widest, ctx.measureText(l).width)
+        return { lines: out.length ? out : [''], widest, totalH: (out.length || 1) * fs * FIT.ls }
+      }
+      function bestFor (flow) {
+        let lo = 10
+        let bestFs = 10
+        let bestLines = layoutAt(10, flow)
+        let hiTry = hi
+        for (let i = 0; i < 24; i++) {
+          const mid = Math.floor((lo + hiTry) / 2)
+          const t = layoutAt(mid, flow)
+          if (t.widest <= hardW + 2 && t.totalH <= availH - mid * 0.2) {
+            bestFs = mid; bestLines = t.lines; lo = mid
+          } else {
+            hiTry = mid
+          }
+          if (hiTry - lo <= 1) break
+        }
+        return { fs: Math.max(10, bestFs), lines: bestLines }
+      }
+      const keep = bestFor(false)
+      return keep
+    }
+    let fitted = lyricPage ? fitLyric() : fitWide()
+    let fs = fitted.fs
+    let lines = fitted.lines
+    let lineH = fs * FIT.ls
+    // 字号被宽度限制、块高没撑满时，用行距补到可用高度的 85%，整块仍在画框内。
+    // 歌词页最多补到 1.75 倍字号；非歌词页保持原来的撑法（老板验收过的）。
+    if (lines.length * lineH < availH * 0.85) {
+      const wideH = (availH * 0.85) / Math.max(1, lines.length)
+      lineH = lyricPage ? Math.min(wideH, fs * 1.75) : wideH
+    }
+    const blockH = lines.length * lineH
+    ctx.font = '900 ' + fs + 'px ' + family
+    // 全部居中：日常青年/中老年、独立青年/老年都按整块居中，左右留白严格对称。
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillStyle = theme.ink
+    const startY = h / 2 - ((lines.length - 1) * lineH) / 2
+    const fillRatio = availH > 0 ? blockH / availH : 0
+    let maxLineW = 0
+    for (let i = 0; i < lines.length; i++) maxLineW = Math.max(maxLineW, ctx.measureText(lines[i]).width)
+    window.__prompterDebug = {
+      w, h, designW: DESIGN_W, designH: DESIGN_H, cssW, cssH, barH, boxW, boxH,
+      scale: cssW / DESIGN_W, availW, availH, lines, fs, lineH, startY,
+      audience, mode: IS_INDEP ? 'independent' : 'daily', sourceLines, wrappedLines: lines,
+      blockH, fillRatio, lineFillRatio: availW > 0 ? maxLineW / availW : 0
+    }
+    for (let i = 0; i < lines.length; i++) {
+      ctx.fillText(lines[i], w / 2, startY + i * lineH)
+    }
+  }
+
+  function scheduleFit () {
+    if (fitTimer) cancelAnimationFrame(fitTimer)
+    fitTimer = requestAnimationFrame(() => {
+      fitTimer = null
+      fitText()
+    })
+  }
+
+  function render (s) {
+    if (!s) return
+    lastDataAt = Date.now()
+    /* 版本哨兵：电视/手机上的提词页会一直开着，服务端换了 prompter.html 之后
+       它们还在跑旧 JS，表现就是「控制台改了、电视不变」。发现 pageRev 变了就自己重载。 */
+    if (s.pageRev) {
+      if (!pageRevSeen) pageRevSeen = s.pageRev
+      else if (pageRevSeen !== s.pageRev) { pageRevSeen = s.pageRev; try { location.reload(); return } catch (e) {} }
+    }
+    state = s
+    booted = true
+    /* 日常跟随提词：控制台选择的青年/中老年由服务端状态带过来，覆盖网址参数；
+       独立模式不在这里改（各自设备自己选，本轮不动）。 */
+    if (!IS_INDEP) {
+      const a = (s.audience === 'elder' || s.audience === 'youth') ? s.audience : null
+      if (a && a !== audience) { audience = a; syncAudienceButtons(); scheduleFit() }
+    }
+    const nextSig = [s.itemIndex, s.pageIndex, s.current, s.pageTotal, s.shotRev || ''].join('\u0001')
+    if (nextSig !== sig) {
+      sig = nextSig
+      loadPlan(s.planRevision)
+      scheduleFit()
+    }
+    const p = Number(s.pageIndex || 0) + 1
+    const total = Number(s.pageTotal || 1)
+    const item = s.itemName ? ' · ' + s.itemName : ''
+    metaEl.textContent = total > 1 ? (p + ' / ' + total + item) : ''
+    setConnection(true)
+  }
+
+  function fetchState () {
+    return getJson(withToken('/api/state?ts=' + Date.now()))
+      .then(data => { render(data); return data })
+  }
+
+  function startPolling () {
+    if (pollId) clearInterval(pollId)
+    pollId = setInterval(() => { fetchState().catch(() => {}) }, 1500)
+  }
+
+  function startSSE () {
+    if (!window.EventSource) {
+      startPolling()
+      setConnection(false)
+      return
+    }
+    if (source) source.close()
+    source = new EventSource(withToken('/api/stream'))
+    source.onopen = () => {
+      if (pollId) { clearInterval(pollId); pollId = null }
+      setConnection(true)
+    }
+    source.onmessage = e => {
+      try { render(JSON.parse(e.data)) } catch (err) {}
+    }
+    source.onerror = () => {
+      setConnection(false)
+      // EventSource 自己会重连；长时间断开时用轮询兜底。
+      setTimeout(() => { if (!source || source.readyState === 2) startPolling() }, 2500)
+    }
+  }
+
+  function toggleFullscreen () {
+    try {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen()
+      else document.exitFullscreen()
+    } catch (e) { flash('当前浏览器不支持全屏') }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') req(withToken('/api/step?dir=next'), 'POST').catch(() => {})
+    if (e.key === 'ArrowLeft') req(withToken('/api/step?dir=prev'), 'POST').catch(() => {})
+    if (e.key === 'f' || e.key === 'F') toggleFullscreen()
+  })
+
+  document.addEventListener('dblclick', toggleFullscreen)
+  window.addEventListener('resize', scheduleFit)
+  if (window.ResizeObserver) new ResizeObserver(scheduleFit).observe(stage)
+
+  /* ===== 独立提词模式（?mode=independent）：独立分页词稿，不跟随固定投屏。
+     以下全部为追加；固定模式的 fetchState/startSSE/startPolling/render/fitText/applyTheme 等逻辑不动。 */
+  const pbarEl = $('pbar')
+  const pPageEl = $('pPage')
+  const pEditorEl = $('pEditor')
+  let indepPollId = null
+  let edPages = []
+  let edIndex = 0
+  let currentItemIndex = null
+  let currentItemName = ''
+  let currentItemType = ''
+  let edItemIndex = null
+  let edItemType = ''
+
+  function syncAudienceButtons () {
+    const yBtn = $('pAudYouth')
+    const eBtn = $('pAudElder')
+    if (yBtn) {
+      yBtn.classList.toggle('on', audience === 'youth')
+      yBtn.setAttribute('aria-pressed', audience === 'youth' ? 'true' : 'false')
+    }
+    if (eBtn) {
+      eBtn.classList.toggle('on', audience === 'elder')
+      eBtn.setAttribute('aria-pressed', audience === 'elder' ? 'true' : 'false')
+    }
+  }
+  function setAudience (next) {
+    if (next !== 'youth' && next !== 'elder') return
+    audience = next
+    try { localStorage.setItem('prompterIndepAudience', next) } catch (e) {}
+    syncAudienceButtons()
+    scheduleFit()
+  }
+
+  function indepRenderState (st) {
+    if (!st) return
+    const total = Math.max(1, Number(st.pageTotal || 1))
+    const idx = Math.max(0, Math.min(Number(st.pageIndex || 0), total - 1))
+    const cur = String(st.current == null ? '' : st.current)
+    if (st.itemIndex != null && Number.isFinite(Number(st.itemIndex))) currentItemIndex = Number(st.itemIndex)
+    if (st.itemName) currentItemName = String(st.itemName)
+    currentItemType = String(st.itemType || currentItemType || '')
+    // 复用固定画布：合成一份只有 current 的 state；plan 为 null 时 prompterText 直接取 current。
+    state = {
+      itemIndex: currentItemIndex == null ? 0 : currentItemIndex,
+      pageIndex: idx, pageTotal: total, current: cur,
+      next: String(st.next || ''), itemName: currentItemName
+    }
+    booted = true
+    const label = (idx + 1) + ' / ' + total
+    metaEl.textContent = total > 1 ? label : ''
+    if (pPageEl) pPageEl.textContent = label
+    if ($('pMode') && currentItemName) $('pMode').textContent = '小品模式 · ' + currentItemName
+    setConnection(true)
+    scheduleFit()
+  }
+
+  function fetchIndepState () {
+    return getJson(withToken('/api/prompter/state?ts=' + Date.now()))
+      .then(function (data) {
+        if (data && data.pageRev) {
+          if (!pageRevSeen) pageRevSeen = data.pageRev
+          else if (pageRevSeen !== data.pageRev) { pageRevSeen = data.pageRev; try { location.reload(); return data } catch (e) {} }
+        }
+        if (data && data.ok) indepRenderState(data)
+        return data
+      })
+  }
+
+  function indepStep (dir) {
+    req(withToken('/api/prompter/step?dir=' + dir), 'POST')
+      .then(function (r) {
+        try {
+          const data = JSON.parse(r.text)
+          if (data && data.ok && data.state) indepRenderState(data.state)
+          else fetchIndepState()
+        } catch (e) { fetchIndepState() }
+      })
+      .catch(function () { fetchIndepState() })
+  }
+
+  function postJsonIndep (url, bodyObj) {
+    return new Promise(function (resolve, reject) {
+      try {
+        const x = new XMLHttpRequest()
+        x.open('POST', url, true)
+        x.timeout = 6000
+        x.setRequestHeader('Content-Type', 'application/json')
+        x.onload = function () { resolve({ ok: x.status >= 200 && x.status < 300, status: x.status, text: x.responseText }) }
+        x.onerror = function () { reject(new Error('network')) }
+        x.ontimeout = function () { reject(new Error('timeout')) }
+        x.send(JSON.stringify(bodyObj))
+      } catch (e) { reject(e) }
+    })
+  }
+
+  const pMenuEl = $('pMenu')
+  let edSaving = false
+
+  function hidePageMenu () {
+    if (pMenuEl) pMenuEl.hidden = true
+  }
+
+  function syncPageButtons () {
+    const only = edPages.length <= 1
+    const first = edIndex <= 0
+    const last = edIndex >= edPages.length - 1
+    const pairs = [['pUp', first], ['pDown', last], ['pMenuUp', first], ['pMenuDown', last], ['pMenuDel', only]]
+    for (let i = 0; i < pairs.length; i++) {
+      const b = $(pairs[i][0])
+      if (b) b.disabled = pairs[i][1]
+    }
+  }
+
+  function showPageMenu (x, y) {
+    if (!pMenuEl) return
+    pMenuEl.hidden = false
+    pMenuEl.style.left = '0px'
+    pMenuEl.style.top = '0px'
+    syncPageButtons()
+    const r = pMenuEl.getBoundingClientRect()
+    const left = Math.max(6, Math.min(x, window.innerWidth - r.width - 8))
+    const top = Math.max(6, Math.min(y, window.innerHeight - r.height - 8))
+    pMenuEl.style.left = left + 'px'
+    pMenuEl.style.top = top + 'px'
+  }
+
+  function fillEditor () {
+    const list = $('pList')
+    list.innerHTML = ''
+    const total = edPages.length || 1
+    for (let i = 0; i < edPages.length; i++) {
+      const row = document.createElement('div')
+      row.className = 'pedit-row' + (i === edIndex ? ' on' : '')
+      row.setAttribute('data-index', String(i))
+      const no = document.createElement('span')
+      no.className = 'pedit-no'
+      no.textContent = (i + 1) + ' / ' + total
+      const snip = document.createElement('span')
+      snip.className = 'pedit-snippet'
+      const lines = String(edPages[i] == null ? '' : edPages[i]).split('\n').filter(Boolean)
+      snip.textContent = lines.slice(0, 2).join('\n')
+      row.appendChild(no)
+      row.appendChild(snip)
+      row.addEventListener('click', function () {
+        hidePageMenu()
+        edPages[edIndex] = $('pText').value
+        edIndex = Number(row.getAttribute('data-index')) || 0
+        fillEditor()
+      })
+      row.addEventListener('contextmenu', function (ev) {
+        ev.preventDefault()
+        ev.stopPropagation()
+        edPages[edIndex] = $('pText').value
+        edIndex = Number(row.getAttribute('data-index')) || 0
+        fillEditor()
+        showPageMenu(ev.clientX, ev.clientY)
+      })
+      list.appendChild(row)
+    }
+    $('pText').value = edPages[edIndex] == null ? '' : String(edPages[edIndex])
+    const cur = $('pCur')
+    if (cur) cur.textContent = (edIndex + 1) + ' / ' + total
+    syncPageButtons()
+  }
+
+  // 打开小品时，如果只有一整页长稿，先按当前样式自动分页；
+  // 已经分过页的稿子不碰，避免把人工排好的页序重新打乱。
+  function maybeAutoPaginateOnOpen () {
+    if (!edPages.length) return
+    if (!edItemType || edItemType === 'poem') return
+    const fs = audience === 'elder' ? 170 : 110
+    const maxLines = audience === 'elder' ? 4 : 7
+    if (edPages.length !== 1) return
+    if (measureEditorLines(edPages[0], fs).length <= maxLines) return
+    autoPaginate(true)
+  }
+
+  function openEditor () {
+    hidePageMenu()
+    edItemIndex = currentItemIndex
+    edItemType = currentItemType
+    let url = withToken('/api/prompter/script?ts=' + Date.now())
+    if (edItemIndex != null) url += '&itemIndex=' + encodeURIComponent(edItemIndex)
+    getJson(url)
+      .then(function (data) {
+        if (!data || !data.ok || !Array.isArray(data.pages)) return
+        edPages = data.pages.map(function (x) { return String(x == null ? '' : x) })
+        const total = edPages.length || 1
+        edIndex = Math.max(0, Math.min(Number(data.pageIndex || 0), total - 1))
+        fillEditor()
+        pEditorEl.hidden = false
+        if (data.itemName) flash('正在编辑：' + data.itemName)
+        maybeAutoPaginateOnOpen()
+      })
+      .catch(function () {})
+  }
+
+  function closeEditor () {
+    hidePageMenu()
+    pEditorEl.hidden = true
+    edPages = []
+    edIndex = 0
+    edItemIndex = null
+  }
+
+  function addPage () {
+    edPages[edIndex] = $('pText').value
+    edPages.splice(edIndex + 1, 0, '')
+    edIndex = edIndex + 1
+    hidePageMenu()
+    fillEditor()
+  }
+
+  function dupPage () {
+    edPages[edIndex] = $('pText').value
+    edPages.splice(edIndex + 1, 0, String(edPages[edIndex]))
+    edIndex = edIndex + 1
+    hidePageMenu()
+    fillEditor()
+  }
+
+  function movePage (delta) {
+    edPages[edIndex] = $('pText').value
+    const to = edIndex + delta
+    if (to < 0 || to >= edPages.length) return
+    const tmp = edPages[to]
+    edPages[to] = edPages[edIndex]
+    edPages[edIndex] = tmp
+    edIndex = to
+    hidePageMenu()
+    fillEditor()
+  }
+
+  function delPage () {
+    if (edPages.length <= 1) { flash('至少保留 1 页'); return }
+    edPages.splice(edIndex, 1)
+    edIndex = Math.max(0, Math.min(edIndex, edPages.length - 1))
+    hidePageMenu()
+    fillEditor()
+  }
+
+  function measureEditorLines (text, fs) {
+    const dbg = window.__prompterDebug || {}
+    const maxW = Number(dbg.availW) || Math.max(80, 1920 * 0.91)
+    const oldFont = ctx.font
+    ctx.font = '900 ' + fs + 'px ' + PROMPTER_FONT
+    const lines = wrapTextToWidth([text], maxW)
+    ctx.font = oldFont
+    return lines
+  }
+
+  // 单个段落超过一页容量时，按“最长的、仍能放下的前缀”切开；优先切在标点后。
+  function splitToFit (text, fs, maxLines) {
+    const out = []
+    let rest = String(text || '').trim()
+    while (rest) {
+      if (measureEditorLines(rest, fs).length <= maxLines) {
+        out.push(rest)
+        break
+      }
+      let lo = 1
+      let hi = rest.length
+      let best = 1
+      while (lo <= hi) {
+        const mid = Math.floor((lo + hi) / 2)
+        if (measureEditorLines(rest.slice(0, mid), fs).length <= maxLines) {
+          best = mid
+          lo = mid + 1
+        } else {
+          hi = mid - 1
+        }
+      }
+      let cut = Math.max(1, best)
+      for (let k = best; k > Math.max(1, best - 20); k--) {
+        if ('，。！？；'.indexOf(rest.charAt(k - 1)) >= 0) {
+          cut = k
+          break
+        }
+      }
+      out.push(rest.slice(0, cut).trim())
+      rest = rest.slice(cut).trim()
+    }
+    return out
+  }
+
+  // 青年：按屏幕容量把多段合并成页；老年：一段一页，避免“只显示前 1/3 行”漏词。
+  function autoPaginate (quiet) {
+    if (!edPages.length) { if (!quiet) flash('没有可分页的文字'); return }
+    edPages[edIndex] = $('pText').value
+    const all = edPages.map(function (x) { return String(x == null ? '' : x) }).join('\n').replace(/\r/g, '').trim()
+    if (!all) { if (!quiet) flash('没有可分页的文字'); return }
+    const elder = audience === 'elder'
+    const fs = elder ? 170 : 110
+    const maxLines = elder ? 4 : 7
+    const paras = all.split('\n').map(function (x) { return x.trim() }).filter(Boolean)
+    const pages = []
+    if (elder) {
+      for (let i = 0; i < paras.length; i++) {
+        const chunks = splitToFit(paras[i], fs, maxLines)
+        for (let j = 0; j < chunks.length; j++) pages.push(chunks[j])
+      }
+    } else {
+      let cur = []
+      let lineCount = 0
+      const flush = function () {
+        if (!cur.length) return
+        pages.push(cur.join('\n'))
+        cur = []
+        lineCount = 0
+      }
+      for (let i = 0; i < paras.length; i++) {
+        const chunks = splitToFit(paras[i], fs, maxLines)
+        for (let j = 0; j < chunks.length; j++) {
+          const n = measureEditorLines(chunks[j], fs).length
+          if (cur.length && lineCount + n > maxLines) flush()
+          cur.push(chunks[j])
+          lineCount += n
+          if (lineCount >= maxLines) flush()
+        }
+      }
+      flush()
+    }
+    edPages = pages.length ? pages : ['']
+    edIndex = 0
+    hidePageMenu()
+    fillEditor()
+    flash('已自动分页：' + edPages.length + ' 页（未保存）')
+  }
+
+  function saveEditor () {
+    if (edSaving) return
+    edPages[edIndex] = $('pText').value
+    edSaving = true
+    const saveBtn = $('pSave')
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = '保存中…' }
+    var body = { pages: edPages }
+    if (edItemIndex != null) body.itemIndex = edItemIndex
+    postJsonIndep(withToken('/api/prompter/script'), body)
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status)
+        const data = JSON.parse(r.text)
+        if (!data || !data.ok) throw new Error('bad response')
+        const page = edIndex
+        const savedItem = data.itemName || ''
+        closeEditor()
+        return postJsonIndep(withToken('/api/prompter/goto'), { pageIndex: page })
+          .then(function () { fetchIndepState() })
+          .catch(function () { fetchIndepState() })
+          .then(function () { flash(savedItem ? ('已保存到节目：' + savedItem) : '已保存') })
+      })
+      .catch(function () { flash('保存失败') })
+      .then(function () {
+        edSaving = false
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '保存并播放' }
+      })
+  }
+
+  function initIndependent () {
+    if (CONTROLS) document.body.classList.add('controls')
+    if (pbarEl) {
+      pbarEl.hidden = !CONTROLS
+      $('pPrev').addEventListener('click', function () { indepStep('prev') })
+      $('pNext').addEventListener('click', function () { indepStep('next') })
+      $('pEdit').addEventListener('click', openEditor)
+      $('pAudYouth').addEventListener('click', function () { setAudience('youth') })
+      $('pAudElder').addEventListener('click', function () { setAudience('elder') })
+      syncAudienceButtons()
+      $('pSave').addEventListener('click', saveEditor)
+      $('pCancel').addEventListener('click', closeEditor)
+      $('pAdd').addEventListener('click', addPage)
+      $('pDup').addEventListener('click', dupPage)
+      $('pUp').addEventListener('click', function () { movePage(-1) })
+      $('pDown').addEventListener('click', function () { movePage(1) })
+      $('pDel').addEventListener('click', delPage)
+      $('pAuto').addEventListener('click', function () { autoPaginate(false) })
+      $('pMenuUp').addEventListener('click', function () { movePage(-1) })
+      $('pMenuDown').addEventListener('click', function () { movePage(1) })
+      $('pMenuDup').addEventListener('click', dupPage)
+      $('pMenuDel').addEventListener('click', delPage)
+      document.addEventListener('click', function (ev) {
+        if (pMenuEl && !pMenuEl.hidden && !pMenuEl.contains(ev.target)) hidePageMenu()
+      })
+      $('pList').addEventListener('scroll', hidePageMenu)
+      window.addEventListener('resize', hidePageMenu)
+      $('pText').addEventListener('scroll', hidePageMenu)
+    }
+    fetchIndepState()
+      .then(function () { setConnection(true) })
+      .catch(function () { setConnection(false) })
+    indepPollId = setInterval(fetchIndepState, 1300)
+  }
+
+  // 独立模式左右键只打独立接口；capture 阶段 stopPropagation 拦掉固定模式挂在 document 冒泡阶段的 /api/step 处理器。
+  // 焦点在 textarea/input/select 时只移动光标，不翻页；编辑器打开时整页都不翻页。
+  document.addEventListener('keydown', function (e) {
+    if (!IS_INDEP) return
+    if (e.key === 'Escape' && !pEditorEl.hidden) {
+      e.preventDefault()
+      e.stopPropagation()
+      closeEditor()
+      return
+    }
+    if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S') && !pEditorEl.hidden) {
+      e.preventDefault()
+      e.stopPropagation()
+      saveEditor()
+      return
+    }
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    e.stopPropagation()
+    if (!pEditorEl.hidden) return
+    const t = e.target
+    const tag = t && t.tagName ? t.tagName.toLowerCase() : ''
+    if (tag === 'textarea' || tag === 'input' || tag === 'select') return
+    e.preventDefault()
+    indepStep(e.key === 'ArrowLeft' ? 'prev' : 'next')
+  }, true)
+
+  // 首次先拉快照，再开 SSE；SSE 不可用会自动轮询。
+  if (IS_INDEP) {
+    initIndependent()
+  } else {
+    fetchState()
+      .then(() => { startSSE(); setConnection(true) })
+      .catch(() => {
+        render(sample)
+        setConnection(false)
+        startPolling()
+        startSSE()
+      })
+  }
+})();
+</script>
+</body>
+</html>
